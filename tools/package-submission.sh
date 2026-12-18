@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the three files for the Final Project assignment on Canvas, in dist/canvas/:
-#   LiuYiyuan_<ID>.pdf          the report
+#   LiuYiyuan_<ID>.pdf          the report, with the contribution declaration as its last page
 #   LiuYiyuan_<ID>_source.pdf   Option A: link to the public GitHub repository
 #                               (docs/repository-link.html)
 #   LiuYiyuan_<ID>.mp4          the video, if built (tools/video/README.md)
@@ -8,7 +8,8 @@
 # with the ID are built into dist/ only, never over the committed PDFs.
 # Usage, from the repository root:
 #   STUDENT_ID=... bash tools/package-submission.sh [path/to/video.mp4]
-# Optionally set AI_MODEL to name the AI model in the report's AI-use appendix.
+# Optionally set AI_MODEL to name the AI model in the report's AI-use appendix, and
+# SIGNATURE_IMAGE to a PNG/JPEG of the signature for the contribution declaration.
 # Add --zip after the video path to also write LiuYiyuan_<ID>_source.zip
 # (every file tracked by Git) for Option B.
 set -euo pipefail
@@ -21,9 +22,10 @@ VIDEO="${1:-dist/video.mp4}"
 BUILT=dist/docs-with-id
 
 rm -rf "$DIR" "$BUILT"; mkdir -p "$DIR"
-STUDENT_ID="$STUDENT_ID" AI_MODEL="${AI_MODEL:-}" node tools/build-docs.js --out "$BUILT"
+STUDENT_ID="$STUDENT_ID" AI_MODEL="${AI_MODEL:-}" SIGNATURE_IMAGE="${SIGNATURE_IMAGE:-}" node tools/build-docs.js --out "$BUILT"
 
-cp "$BUILT/report.pdf" "$DIR/$PREFIX.pdf"
+# The contribution declaration goes in the submission as the last page of the report
+pdfunite "$BUILT/report.pdf" "$BUILT/contribution-declaration.pdf" "$DIR/$PREFIX.pdf"
 cp "$BUILT/repository-link.pdf" "$DIR/${PREFIX}_source.pdf"
 
 if [ "${2:-}" = "--zip" ]; then

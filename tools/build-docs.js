@@ -13,12 +13,15 @@ const root = path.join(__dirname, '..');
 const SID = process.env.STUDENT_ID || '';
 const outArg = process.argv.indexOf('--out');
 const OUT = outArg > 0 ? path.resolve(process.argv[outArg + 1]) : null;
-if (SID && !OUT) { console.error('STUDENT_ID is set: give --out DIR outside the repository files'); process.exit(1); }
 const out = (rel) => (OUT ? path.join(OUT, path.basename(rel)) : path.join(root, rel));
 // The AI model name for the AI-use declaration is filled in the same way from AI_MODEL.
 const MODEL = process.env.AI_MODEL || '';
 const fill = (html, cls, tag, value) => html.replace(new RegExp(`<span class="${cls}">(.*?)<!--${tag}-->(.*?)</span>`, 'g'), (_, a, b) => (value ? `${a}${value}${b}` : ''));
-const withSid = (html) => fill(fill(html, 'sid', 'SID', SID), 'model', 'MODEL', MODEL);
+// SIGNATURE_IMAGE: a PNG/JPEG of the student's signature for the contribution declaration (Canvas copy only).
+const SIG = process.env.SIGNATURE_IMAGE ? `<img alt="signature" style="height:30pt" src="data:image/${path.extname(process.env.SIGNATURE_IMAGE).slice(1).replace('jpg', 'jpeg')};base64,${fs.readFileSync(process.env.SIGNATURE_IMAGE).toString('base64')}">` : '';
+if ((SID || SIG) && !OUT) { console.error('STUDENT_ID or SIGNATURE_IMAGE is set: give --out DIR outside the repository files'); process.exit(1); }
+const withSid = (html) => fill(fill(html, 'sid', 'SID', SID), 'model', 'MODEL', MODEL)
+  .replace('<!--SIGNATURE-->', SIG).replace('<!--SIGNED-->', SIG ? '☑' : '☐');
 const temps = [];
 function built(rel, transform = (h) => h) {
   const src = path.join(root, rel);

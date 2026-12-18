@@ -1,30 +1,56 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Contribution declaration — Group 2</title>
 <style>
-@page { size: A4; margin: 25mm 22mm; }
-html { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 11pt; line-height: 1.55; color: #1c1b22; }
-h1 { font-size: 18pt; margin: 0 0 4pt; } .muted { color: #5f5d6b; }
-table { width: 100%; border-collapse: collapse; margin: 14pt 0; font-size: 10.5pt; }
-th, td { border: 0.7pt solid #bbb; padding: 6pt 8pt; text-align: left; vertical-align: top; }
+@page { size: A4; margin: 13mm 15mm; }
+html { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 9.2pt; line-height: 1.35; color: #1c1b22; }
+h1 { font-size: 17pt; margin: 0 0 2pt; } h2 { font-size: 10.5pt; margin: 8pt 0 3pt; color: #7b2fbe; }
+.muted { color: #5f5d6b; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0; font-size: 8.8pt; }
+th, td { border: 0.7pt solid #bbb; padding: 3pt 5pt; text-align: left; vertical-align: top; }
 th { background: #f4eff8; }
-.sign { margin-top: 36pt; display: grid; grid-template-columns: 1fr 1fr; gap: 28pt; }
-.line { border-bottom: 0.8pt solid #333; height: 34pt; } .lbl { font-size: 9.5pt; color: #5f5d6b; margin-top: 3pt; }
+.box { font-family: "DejaVu Sans", sans-serif; }
+.sign { width: 100%; border-collapse: collapse; margin-top: 6pt; }
+.sign td { height: 28pt; }
+.small { font-size: 8.5pt; color: #5f5d6b; }
 </style></head><body>
+<p class="muted" style="margin:0">COMP3421 · WEB APPLICATION DESIGN AND DEVELOPMENT</p>
 <h1>Contribution Declaration</h1>
-<p class="muted">COMP3421 Web Application Design and Development · Final Project · Semester 1, 2026/27</p>
+<p class="muted" style="margin-top:0">Final Project · Semester 1, 2026/27 · following the course form (version 1.2, November 2026)</p>
+
+<h2>Group and project</h2>
 <table>
-<tr><th style="width:30%">Group</th><td>Group 2 (solo project)</td></tr>
-<tr><th>Project</th><td>Pinty: a collaborative map diary for friends</td></tr>
-<tr><th>Deployed at</th><td>https://pinty-pied.vercel.app</td></tr>
-<tr><th>Coding route</th><td>Vibe coding (AI use declared in <code>ai-use.md</code>)</td></tr>
+<tr><th style="width:22%">Group No.</th><td>Group 2</td><th style="width:18%">Tutorial group</th><td>TUT005</td></tr>
+<tr><th>Project title</th><td>Pinty: a collaborative map diary for friends</td><th>Date</th><td>20 December 2026</td></tr>
+<tr><th>Group size</th><td colspan="3"><span class="box">☑</span> 1 (solo) &nbsp;&nbsp; <span class="box">☐</span> 2 (pair)</td></tr>
 </table>
+
+<h2>Member contributions</h2>
 <table>
-<tr><th>Name</th><th>Student ID</th><th>Tutorial</th><th>Contribution</th><th>Responsibilities</th></tr>
-<tr><td>Liu Yiyuan</td><td><span class="sid"><!--SID--></span></td><td>TUT005</td><td>100%</td><td>All work: idea and outline, requirements and design decisions, directing and reviewing AI-generated code, testing on devices, cloud set-up and deployment (Vercel, Neon, Google Cloud, Ably), report, presentation and demo.</td></tr>
+<tr><th style="width:9%">Member</th><th style="width:12%">Name</th><th style="width:12%">Student ID</th><th style="width:10%">Role</th><th>Main components / features owned</th><th style="width:9%">% of total work</th></tr>
+<tr><td>Member 1</td><td>Liu Yiyuan</td><td><span class="sid"><!--SID--></span></td><td>Sole developer</td><td>Everything: idea and outline, requirements and design decisions, directing and reviewing the AI-generated code (client, server, database, tests), cloud set-up and deployment (Vercel, Neon, Google Cloud, Ably), testing on devices, report and video presentation</td><td>100%</td></tr>
 </table>
-<p>I declare that this is a solo project and that I am the only member of Group 2. All parts of the submission were produced by me or, where stated in <code>ai-use.md</code>, generated with the help of an AI tool under my direction. I have reviewed, tested and can explain every part of the submitted work. Third-party libraries, services and assets are listed with their licences in Appendix C of the report.</p>
-<div class="sign">
-<div><div class="line"></div><div class="lbl">Signature — Liu Yiyuan<span class="sid"> (<!--SID-->)</span></div></div>
-<div><div class="line"></div><div class="lbl">Date</div></div>
-</div>
+
+<h2>Report sections and evidence</h2>
+<table>
+<tr><th style="width:9%">Member</th><th style="width:38%">Report sections written by this member</th><th>Evidence of contribution (files, commits, issues)</th></tr>
+<tr><td>Member 1</td><td>All sections (1–10 and Appendices A–C); drafted with AI help and reviewed and edited by the student, as declared in <code>ai-use.md</code></td><td>Public repository <code>github.com/4mthxmas20/pinty-map-diary</code> (all files); deployed app <code>pinty-pied.vercel.app</code>; the private development repository's commits and pull requests (shown on request); <code>ai-use.md</code> §3</td></tr>
+</table>
+
+<h2>Coding route and AI declaration</h2>
+<table>
+<tr><th style="width:22%">Route</th><td><span class="box">☑</span> Vibe coding — AI-generated code may be included &nbsp;&nbsp; <span class="box">☐</span> Hand-coding — no AI-generated code; +5 bonus</td></tr>
+<tr><th>AI tools used</th><td><span class="box">☐</span> None &nbsp; <span class="box">☑</span> Yes — tools and purpose: Claude Code (Anthropic)<span class="model">, <!--MODEL--></span>: generating code, tests, configuration and documentation drafts; ChatGPT (OpenAI): brainstorming the outline and report; Kokoro-82M text-to-speech: the narration voice of the video</td></tr>
+<tr><th>If vibe coding: which parts were generated</th><td>Most of the application code (server, database migrations and seed, client), the automated tests, CI and deployment configuration, tooling scripts, and drafts of the documentation. Details and verification: <code>ai-use.md</code> and report Appendix B</td></tr>
+<tr><th>If hand-coding</th><td>Not applicable</td></tr>
+</table>
+
+<h2>Solo project statement</h2>
+<p>I confirm that I completed this project alone, that the report and source code are my own work, and that all external code, assets and AI assistance are declared.</p>
+<table class="sign">
+<tr><th style="width:30%">Name</th><th style="width:45%">Signature</th><th>Date</th></tr>
+<tr><td>Liu Yiyuan</td><td><span class="signature"><!--SIGNATURE--></span></td><td>20 December 2026</td></tr>
+</table>
+
+<h2>Before you submit</h2>
+<p class="small"><span class="box">☑</span> The Solo Project Statement is complete. &nbsp; <span class="box">☑</span> Contribution percentages sum to 100% and match the evidence. &nbsp; <span class="box">☑</span> The coding route and any AI use are declared above. &nbsp; <span class="box"><!--SIGNED--></span> This document is signed, saved as a PDF, and placed in the submission.</p>
 </body></html>
