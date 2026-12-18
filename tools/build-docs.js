@@ -15,7 +15,10 @@ const outArg = process.argv.indexOf('--out');
 const OUT = outArg > 0 ? path.resolve(process.argv[outArg + 1]) : null;
 if (SID && !OUT) { console.error('STUDENT_ID is set: give --out DIR outside the repository files'); process.exit(1); }
 const out = (rel) => (OUT ? path.join(OUT, path.basename(rel)) : path.join(root, rel));
-const withSid = (html) => html.replace(/<span class="sid">(.*?)<!--SID-->(.*?)<\/span>/g, (_, a, b) => (SID ? `${a}${SID}${b}` : ''));
+// The AI model name for the AI-use declaration is filled in the same way from AI_MODEL.
+const MODEL = process.env.AI_MODEL || '';
+const fill = (html, cls, tag, value) => html.replace(new RegExp(`<span class="${cls}">(.*?)<!--${tag}-->(.*?)</span>`, 'g'), (_, a, b) => (value ? `${a}${value}${b}` : ''));
+const withSid = (html) => fill(fill(html, 'sid', 'SID', SID), 'model', 'MODEL', MODEL);
 const temps = [];
 function built(rel, transform = (h) => h) {
   const src = path.join(root, rel);

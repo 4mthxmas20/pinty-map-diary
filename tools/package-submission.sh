@@ -8,6 +8,7 @@
 # with the ID are built into dist/ only, never over the committed PDFs.
 # Usage, from the repository root:
 #   STUDENT_ID=... bash tools/package-submission.sh [path/to/video.mp4]
+# Optionally set AI_MODEL to name the AI model in the report's AI-use appendix.
 # Add --zip after the video path to also write LiuYiyuan_<ID>_source.zip
 # (every file tracked by Git) for Option B.
 set -euo pipefail
@@ -20,7 +21,7 @@ VIDEO="${1:-dist/video.mp4}"
 BUILT=dist/docs-with-id
 
 rm -rf "$DIR" "$BUILT"; mkdir -p "$DIR"
-STUDENT_ID="$STUDENT_ID" node tools/build-docs.js --out "$BUILT"
+STUDENT_ID="$STUDENT_ID" AI_MODEL="${AI_MODEL:-}" node tools/build-docs.js --out "$BUILT"
 
 cp "$BUILT/report.pdf" "$DIR/$PREFIX.pdf"
 cp "$BUILT/repository-link.pdf" "$DIR/${PREFIX}_source.pdf"

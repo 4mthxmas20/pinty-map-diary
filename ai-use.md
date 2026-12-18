@@ -8,7 +8,7 @@
 
 | Tool | Version | Used for |
 | --- | --- | --- |
-| Claude Code (Anthropic), cloud sessions at claude.ai/code | Claude Opus 5.5 | Generating application code, tests, configuration and documentation; debugging production issues; code review |
+| Claude Code (Anthropic), cloud sessions at claude.ai/code | Claude Code 2.1 | Generating application code, tests, configuration and documentation; debugging production issues; code review |
 | Kokoro-82M text-to-speech (open model, Apache-2.0), voice `af_heart`, run locally | v1.0 (ONNX) | Reading the narration of the video presentation. The script is in `demo/video/scenes.js` |
 | ChatGPT (OpenAI), web version | — | Brainstorming ideas for the project outline and the report. No text or code from it was copied into the submission without review |
 
