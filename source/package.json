@@ -1,0 +1,82 @@
+{
+  "name": "pinty",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Pinty: collaborative friend maps with co-written entries and friends-only ratings",
+  "main": "server/src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/src/index.js",
+    "start:prod": "npm run migrate && node server/src/index.js",
+    "vercel-build": "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} npm run migrate && npm run build",
+    "build": "node scripts/buildStatic.js",
+    "dev": "node --watch server/src/index.js",
+    "migrate": "node-pg-migrate up -m database/migrations --migration-file-language sql --no-verbose",
+    "migrate:down": "node-pg-migrate down -m database/migrations --migration-file-language sql",
+    "seed": "node scripts/seed.js",
+    "db:schema": "node scripts/buildSchema.js",
+    "db:reset": "node scripts/resetDb.js && npm run migrate && npm run seed",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "test:e2e": "playwright test -c e2e/playwright.config.js",
+    "test:mutation": "stryker run",
+    "smoke": "node scripts/smoke.js",
+    "perf": "node scripts/perf.js",
+    "perf:pages": "node scripts/perfPages.js",
+    "perf:seed": "node scripts/perfSeed.js",
+    "lint": "eslint ."
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "<rootDir>/server/tests/globalSetup.js",
+    "roots": [
+      "<rootDir>/server/tests"
+    ],
+    "testMatch": [
+      "**/*.test.js"
+    ],
+    "collectCoverageFrom": [
+      "server/src/**/*.js",
+      "!server/src/index.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "html",
+      "lcov"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 95,
+        "statements": 95,
+        "functions": 95,
+        "branches": 80
+      }
+    }
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^18.0.9",
+    "esbuild": "^0.25.5",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "node-pg-migrate": "^9.0.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.56.1",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/jest-runner": "^10.1.1",
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "jest": "^30.5.2",
+    "supertest": "^7.3.1"
+  }
+}

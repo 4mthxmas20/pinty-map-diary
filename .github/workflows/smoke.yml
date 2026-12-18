@@ -1,0 +1,44 @@
+# Checks the live deployment. Set these repository secrets first:
+#   SMOKE_BASE_URL (e.g. https://pinty.onrender.com), SMOKE_USERNAME, SMOKE_PASSWORD
+name: Production smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Deployment URL (defaults to the SMOKE_BASE_URL secret)
+        required: false
+  schedule:
+    - cron: "17 1 * * *"   # daily
+
+defaults:
+  run:
+    working-directory: source
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    env:
+      BASE_URL: ${{ inputs.base_url || secrets.SMOKE_BASE_URL }}
+      SMOKE_USERNAME: ${{ secrets.SMOKE_USERNAME }}
+      SMOKE_PASSWORD: ${{ secrets.SMOKE_PASSWORD }}
+    steps:
+      - name: Check configuration
+        working-directory: .
+        run: |
+          if [ -z "$BASE_URL" ] || [ -z "$SMOKE_USERNAME" ] || [ -z "$SMOKE_PASSWORD" ]; then
+            echo "::warning::Smoke test skipped: set SMOKE_BASE_URL, SMOKE_USERNAME and SMOKE_PASSWORD secrets"
+            echo "SKIP=1" >> "$GITHUB_ENV"
+          fi
+      - uses: actions/checkout@v4
+        if: env.SKIP != '1'
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: source/package-lock.json
+      - if: env.SKIP != '1'
+        run: npm ci --omit=dev
+      - if: env.SKIP != '1'
+        run: npm run smoke

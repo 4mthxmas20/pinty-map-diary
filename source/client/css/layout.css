@@ -1,0 +1,180 @@
+/* Page layout: slim glass header, floating tab bar at the bottom, content
+   width, the map view with its floating panel and bottom mode dock */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--space-3);
+  height: var(--header-height);
+  padding: 0 max(var(--space-5), env(safe-area-inset-left, 0px));
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 0.5px solid var(--color-border);
+}
+
+.brand {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  font-weight: 800; font-size: 1.25rem; letter-spacing: -0.03em; text-decoration: none;
+  color: var(--color-accent);
+}
+.brand svg { color: #d62976; }
+.brand-name {
+  background: var(--ig-gradient); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Signed-in user's avatar, top right: opens Profile */
+.avatar-link {
+  margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: 4px 12px 4px 4px; border-radius: var(--radius-pill);
+  color: var(--color-text); text-decoration: none; font-weight: 600; font-size: 0.9rem;
+  background: var(--color-surface-2);
+}
+.avatar-link[hidden] { display: none; }
+.avatar {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent-gradient); color: #fff; font-weight: 700; font-size: 0.85rem;
+  box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 3.5px #d62976;
+}
+
+/* Floating liquid-glass tab bar, the app's main navigation on every screen size */
+.tab-bar {
+  position: fixed; z-index: 30;
+  left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px;
+  width: min(440px, calc(100% - 24px)); height: var(--tabbar-height); padding: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-float);
+}
+.tab-bar[hidden] { display: none; }
+/* Full-screen drawing pages: no tab bar, docks sit at the very bottom */
+body.focus-mode .tab-bar { display: none; }
+body.focus-mode { --tabbar-space: calc(12px + env(safe-area-inset-bottom, 0px)); }
+.tab-bar a {
+  display: grid; place-items: center; align-content: center; gap: 2px; min-width: 0;
+  border-radius: var(--radius-pill);
+  color: var(--color-muted); text-decoration: none; font-size: 0.7rem; font-weight: 600;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.15s var(--ease);
+}
+.tab-bar a:active { transform: scale(0.94); }
+.tab-bar svg { width: 24px; height: 24px; }
+.tab-bar a[aria-current="page"] {
+  color: var(--color-accent-strong);
+  background: linear-gradient(140deg, rgb(255 255 255 / 70%), rgb(255 255 255 / 25%)), var(--color-accent-soft);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 90%), 0 2px 10px rgb(176 48 143 / 15%);
+}
+@media (prefers-color-scheme: dark) {
+  .tab-bar a[aria-current="page"] { background: var(--color-accent-soft); box-shadow: inset 0 1px 1px rgb(255 255 255 / 12%); }
+}
+
+#app { outline: none; }
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) calc(var(--tabbar-space) + var(--space-5));
+}
+.page-narrow { max-width: 460px; }
+
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); margin-bottom: var(--space-5);
+}
+.page-header h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-4);
+  padding: 0; margin: 0; list-style: none;
+}
+
+.stack > * + * { margin-top: var(--space-4); }
+
+.row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; min-width: 0; }
+
+/* Map view: full-bleed map, a floating glass panel with the places (Apple Maps
+   style) and a mode dock floating at the bottom, clear of the tab bar */
+.split {
+  position: relative;
+  height: calc(100vh - var(--header-height));
+  height: calc(100dvh - var(--header-height));
+  overflow: hidden;
+}
+
+.map-container { position: absolute; inset: 0; min-height: 300px; }
+.map-canvas { position: absolute; inset: 0; }
+
+.side-panel {
+  position: absolute; z-index: 5;
+  top: var(--space-4); left: var(--space-4); bottom: calc(var(--tabbar-space) + 4px);
+  width: min(380px, calc(100% - 2 * var(--space-4)));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-large);
+  box-shadow: var(--glass-highlight), var(--shadow-float);
+}
+.side-panel h1 { font-size: 1.6rem; overflow-wrap: anywhere; }
+
+/* Bottom mode switches (Friends | Everyone …), floating over the map */
+.mode-dock {
+  /* Centred over the map area right of the panel, just above the tab bar */
+  position: absolute; z-index: 6;
+  left: calc(50% + 198px); bottom: calc(var(--tabbar-space) + 4px); transform: translateX(-50%);
+  display: flex; gap: var(--space-2); max-width: calc(100% - 430px);
+  padding: 6px; border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-float);
+  transition: opacity 0.25s var(--ease);
+}
+.mode-dock .segmented { margin: 0; background: transparent; padding: 0; }
+/* Two switches wrap onto two lines when there is not room for both */
+.mode-dock { flex-wrap: wrap; justify-content: center; width: max-content; border-radius: var(--radius-large); }
+@media (max-width: 1023px) { .mode-dock .segment { min-width: 78px; padding: 4px 10px; } }
+
+.sheet-handle { display: none; }
+
+@media (min-width: 768px) {
+  body.has-dining-banner .side-panel { top: calc(var(--space-4) + 64px); }
+}
+
+@media (max-width: 767px) {
+  .site-header { padding: 0 var(--space-4); }
+  .page { padding: var(--space-5) var(--space-4) calc(var(--tabbar-space) + var(--space-4)); }
+  h1 { font-size: 1.6rem; }
+
+  /* The floating panel becomes an iOS-style bottom sheet above the tab bar */
+  .side-panel {
+    top: auto; left: var(--space-2); right: var(--space-2); bottom: var(--tabbar-space);
+    width: auto;
+    height: 38%;
+    padding: 0 var(--space-4) var(--space-4);
+    border-radius: var(--radius-large);
+    transition: height 0.35s var(--ease);
+  }
+  .side-panel.expanded { height: calc(100% - var(--tabbar-space) - var(--space-4)); }
+  .side-panel h1 { font-size: 1.35rem; margin-bottom: var(--space-1); }
+  .sheet-handle {
+    display: flex; justify-content: center; width: 100%;
+    position: sticky; top: 0; z-index: 1;
+    background: transparent;
+    border: 0; padding: var(--space-3) 0 var(--space-3);
+    cursor: pointer;
+  }
+  .sheet-handle::before {
+    content: ""; width: 38px; height: 5px; border-radius: 3px; background: var(--color-surface-3);
+  }
+  /* The mode dock sits just above the sheet, and steps aside when the sheet is open */
+  .mode-dock { left: 50%; max-width: calc(100% - 24px); bottom: calc(var(--tabbar-space) + 38% + var(--space-2)); }
+  .split:has(.side-panel.expanded) .mode-dock { opacity: 0; pointer-events: none; }
+}

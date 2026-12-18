@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pinty — presentation slides</title>
+<style>
+@page { size: 338.67mm 190.5mm; margin: 0; }
+:root { --ink:#1c1b22; --muted:#5f5d6b; --accent:#8a2373; --violet:#7b2fbe; --soft:#f7f3fa; }
+* { box-sizing: border-box; }
+html { font-family: Inter, "DejaVu Sans", sans-serif; color: var(--ink); }
+body { margin: 0; }
+.s { width: 338.67mm; height: 190.5mm; padding: 16mm 20mm; position: relative; overflow: hidden; break-after: page; background: #fff; }
+.s::before { content:""; position:absolute; left:0; right:0; top:0; height:5mm; background: linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5); }
+.s .no { position:absolute; right:20mm; bottom:9mm; font-size:11pt; color:var(--muted); }
+h1 { font-size: 54pt; margin: 22mm 0 4mm; letter-spacing:-0.02em; }
+h2 { font-size: 30pt; margin: 4mm 0 8mm; color: var(--accent); letter-spacing:-0.01em; }
+p, li { font-size: 17pt; line-height: 1.4; } li { margin-bottom: 3mm; }
+ul { padding-left: 9mm; margin: 0; }
+.muted { color: var(--muted); }
+.row { display:flex; gap: 10mm; align-items:flex-start; }
+.row > * { flex: 1; }
+img { border: 0.5mm solid #e3dfe9; border-radius: 3mm; display:block; }
+.phones img { height: 118mm; width: auto; }
+.big { font-size: 40pt; font-weight: 800; color: var(--violet); line-height: 1; }
+.kpi { background: var(--soft); border-radius: 5mm; padding: 6mm 7mm; }
+.kpi p { font-size: 13pt; margin: 2mm 0 0; color: var(--muted); }
+code, pre { font-family: "DejaVu Sans Mono", monospace; }
+table.perf { font-size:16pt; border-collapse:collapse; width:100%; }
+table.perf th { text-align:left; color:var(--muted); font-weight:600; padding:2.5mm 0; border-bottom:0.4mm solid #e3dfe9; }
+table.perf td { padding:3mm 4mm 3mm 0; border-bottom:0.3mm solid #f0ecf3; }
+img.shot { width:100%; border:0; border-radius:3mm; box-shadow:0 1mm 4mm #0002; }
+.cap { font-size:13pt; color:var(--muted); margin-top:4mm; }
+pre { font-size: 12pt; background:#faf8fc; border-left: 1.5mm solid var(--violet); padding: 5mm 6mm; border-radius: 2mm; white-space: pre-wrap; line-height:1.4; margin:0; }
+</style></head><body>
+
+<div class="s">
+  <h1>Pinty</h1>
+  <p style="font-size:24pt" class="muted">A collaborative map diary for friends</p>
+  <p style="margin-top:22mm">Group 2 · Liu Yiyuan<span class="sid"> · <!--SID--></span> · TUT005</p>
+  <p class="muted">COMP3421 Final Project · <b style="color:var(--ink)">pinty-pied.vercel.app</b></p>
+</div>
+
+<div class="s"><h2>The problem</h2>
+  <div class="row"><div><ul>
+    <li>Good places get lost in notes and chats</li>
+    <li>Public reviews mix in strangers, bots and ads, so scores are hard to trust</li>
+    <li>Groups of friends have no shared record of where they went and what they thought</li>
+  </ul></div><div class="kpi"><div class="big">Friends-only</div><p>Pinty's rating is the average of <b>you and your accepted friends</b>, with an anonymous public average beside it</p></div></div>
+  <div class="no">2</div></div>
+
+<div class="s"><h2>What it does</h2>
+  <div class="row"><div><ul>
+    <li><b>Eat:</b> shared maps, places, co-written entries, each author's own rating</li>
+    <li><b>Dining sessions:</b> everyone scores each dish on their own phone, live</li>
+    <li><b>Play:</b> diaries with text and drawings; you choose who reads them</li>
+    <li><b>Draw together:</b> one canvas, strokes appear while friends draw</li>
+    <li>Locate me, nearest-first list, tap any shop on the map</li>
+  </ul></div>
+  <div class="phones" style="display:flex;gap:4mm;flex:0 0 auto"><img src="../docs/report/img/m-home.jpg" alt=""><img src="../docs/report/img/m-map.jpg" alt=""></div></div>
+  <div class="no">3</div></div>
+
+<div class="s"><h2>Architecture</h2>
+  <div class="row"><div><ul>
+    <li><b>Client:</b> HTML, CSS, JavaScript modules, no framework; MapLibre GL</li>
+    <li><b>Server:</b> Express 5 REST API (61 endpoints): validate → load map → <code>requireMapRole</code> → service</li>
+    <li><b>Database:</b> PostgreSQL + PostGIS on Neon, 15 tables</li>
+    <li><b>Live:</b> Ably over Server-Sent Events, polling fallback</li>
+    <li><b>Hosting:</b> Vercel (CDN + serverless function), migrations at build time</li>
+  </ul></div><div style="flex:0 0 46%"><img style="width:100%" src="../docs/report/img/d-map.jpg" alt=""></div></div>
+  <div class="no">4</div></div>
+
+<div class="s"><h2>Request pipeline and correctness in SQL</h2>
+  <div class="row">
+  <div><p><b>One permission rule</b> for every route</p>
+  <pre>CASE WHEN m.owner_id = $1 THEN 'owner'
+     WHEN m.visibility = 'shared' THEN mm.role END
+-- no role → 404, role too low → 403</pre>
+  <p style="margin-top:6mm"><b>No lost updates</b> when co-writing</p>
+  <pre>UPDATE entries SET …, version = version + 1
+WHERE id = $1 AND version = $2  -- else 412</pre></div>
+  <div><p><b>Every route is the same chain</b></p>
+  <pre>router.patch('/:entryId',
+  rules.updateEntry, validate,   // 400
+  loadEntry,                     // 404
+  requireMapRole('viewer'),      // 403
+  controller.update)             // 200 / 412</pre>
+  <p style="margin-top:6mm"><b>Diary visibility</b> is one rule, used for both lists and map counts; tested to give the same answer both ways</p></div></div>
+  <div class="no">5</div></div>
+
+<div class="s"><h2>Highlight: live together on serverless hosting</h2>
+  <div class="row"><div><ul>
+    <li>Vercel cannot hold WebSockets, so the server publishes "changed" to Ably and browsers refetch</li>
+    <li>Board members may publish pen points directly: ink appears <b>before the pen lifts</b></li>
+    <li>Saved strokes are the source of truth; polling if realtime is down</li>
+    <li>Production lesson: Ably required an <i>identified</i> publisher, so the server now uses its own token</li>
+  </ul></div>
+  <div class="phones" style="flex:0 0 auto;display:flex;gap:4mm"><img src="../docs/report/img/m-dining.jpg" alt=""><img src="../docs/report/img/m-draw.jpg" alt=""></div></div>
+  <div class="no">6</div></div>
+
+<div class="s"><h2>Stored averages, kept exact by triggers</h2>
+  <div class="row"><div>
+  <pre>entry_authors ─trigger─▶ place_ratings
+entries       ─trigger─▶ (place, person,
+                          sum, count)
+                             │ trigger
+places, users ─trigger─▶ place_public
+                         (place, raters, avg)</pre>
+  <ul style="margin-top:6mm">
+    <li>Same transaction as the write: never stale</li>
+    <li>Twins (same OSM id, or same name within 50 m) recomputed together</li>
+    <li><code>pg_advisory_xact_lock</code> per place, in id order: no lost update, no deadlock</li>
+  </ul></div>
+  <div style="flex:0 0 52%"><img class="shot" src="img/triggers.png" alt="Terminal: 0.444 ms per rating change with triggers, 0.018 without; 0 mismatches in 88,249 and 12,005 rows">
+  <p class="cap">Real run on the stress data set: writes pay +0.4 ms; a from-scratch recomputation finds <b>0</b> differences</p></div></div>
+  <div class="no">7</div></div>
+
+<div class="s"><h2>Server-Timing and HTTP caching</h2>
+  <div class="row"><div style="flex:0 0 60%"><img class="shot" src="img/curl-304.png" alt="curl output: Cache-Control private, no-cache; ETag; Server-Timing db 80.5 ms, 3 queries; with If-None-Match the answer is 304 Not Modified"></div>
+  <div><ul>
+    <li><b>Server-Timing</b> on every API response: database time and query count, from <code>AsyncLocalStorage</code></li>
+    <li><code>private, no-cache</code>: no CDN or proxy keeps personal data; the browser revalidates</li>
+    <li>Same ETag → <b>304</b>, empty body: 590 KB not sent again</li>
+  </ul></div></div>
+  <div class="no">8</div></div>
+
+<div class="s"><h2>EXPLAIN ANALYZE: where the time went</h2>
+  <div class="row"><div style="flex:0 0 60%"><img class="shot" src="img/explain-map.png" alt="EXPLAIN ANALYZE of the full-map query: 660 ms in v1.2.5, 94 ms in v1.3.0"></div>
+  <div><ul>
+    <li>Before: every place joined to every rating, then grouped; public average matched twins with an <code>OR</code> no index can serve</li>
+    <li>After: filter the requested places first, one row per place per figure, stored public averages</li>
+    <li>A test fails if the number of queries grows with the number of places (no N+1)</li>
+  </ul></div></div>
+  <div class="no">9</div></div>
+
+<div class="s"><h2>Keyset pagination</h2>
+  <div class="row"><div>
+  <pre>WHERE e.place_id = $1
+  AND (e.visit_date, e.id) &lt; ($3, $4)
+ORDER BY e.visit_date DESC, e.id DESC
+LIMIT $2
+-- index (place_id, visit_date DESC, id DESC)</pre>
+  <ul style="margin-top:6mm">
+    <li>Cursor = date and id of the last entry (base64url)</li>
+    <li>Page 15 costs the same as page 1</li>
+    <li>A new entry never shifts or repeats the next page, unlike <code>OFFSET</code></li>
+  </ul></div>
+  <div><img class="shot" src="img/explain-keyset.png" alt="EXPLAIN ANALYZE: Index Scan using entries_place_page_idx, 1.5 ms"></div></div>
+  <div class="no">10</div></div>
+
+<div class="s"><h2>One minified bundle (esbuild)</h2>
+  <div class="row"><div style="flex:0 0 58%"><img class="shot" src="img/bundle.png" alt="npm run build, then cold page loads on slow 4G: login page 36 requests 2,139 ms before, 7 requests 1,356 ms after"></div>
+  <div><ul>
+    <li>28 ES modules → one <code>app.js</code>, 3 stylesheets → one <code>app.css</code></li>
+    <li>Content-hashed folder, cached for a year</li>
+    <li>CI runs the browser tests against the bundle: what is tested is what is deployed</li>
+    <li>Slow 4G = 150 ms round trip, 1.6 Mbit/s, cold cache, median of 5</li>
+  </ul></div></div>
+  <div class="no">11</div></div>
+
+<div class="s"><h2>Load test: same machine, same data</h2>
+  <div class="row" style="gap:6mm">
+    <div><img class="shot" src="img/perf-before.png" alt="v1.2.5: full map 613 ms, 50 clients 18.8 requests per second, p95 4.8 s"></div>
+    <div><img class="shot" src="img/perf-after.png" alt="v1.3.0: full map 86 ms, 50 clients 148.2 requests per second, p95 0.57 s"></div>
+  </div>
+  <p class="cap">Stress data set: 12,010 places, 70,328 entries, 115,347 ratings · 30 runs per endpoint · 50 clients for 15 s · <code>scripts/perf.js</code></p>
+  <div class="no">12</div></div>
+
+<div class="s"><h2>Measured, before and after</h2>
+  <table class="perf">
+    <tr><th>Same machine, same data</th><th>v1.2.5</th><th>v1.3.0</th><th></th></tr>
+    <tr><td>Full map, 2,009 places</td><td>613 ms</td><td><b>86 ms</b></td><td class="muted">7× · stored averages</td></tr>
+    <tr><td>Places in view (~2 km)</td><td>278 ms</td><td><b>11 ms</b></td><td class="muted">filter first</td></tr>
+    <tr><td>Busiest place's entries</td><td>18 ms · 151 KB</td><td><b>7 ms · 10 KB</b></td><td class="muted">keyset page</td></tr>
+    <tr><td>50 concurrent clients</td><td>18.8 req/s · p95 4.8 s</td><td><b>148 req/s · p95 0.57 s</b></td><td class="muted">0 errors</td></tr>
+    <tr><td>Login page, slow 4G</td><td>36 requests · 2.14 s</td><td><b>7 requests · 1.36 s</b></td><td class="muted">bundle</td></tr>
+    <tr><td>Place page, slow 4G</td><td>3.85 s</td><td><b>2.48 s</b></td><td class="muted">bundle + page</td></tr>
+  </table>
+  <p class="cap">Re-run on 18 Dec 2026, both versions on one machine; raw results in <code>docs/perf/rerun-*</code>. Production now runs in Singapore, next to its database.</p>
+  <div class="no">13</div></div>
+
+<div class="s"><h2>Live demo</h2>
+  <p>Two browsers: <b>alice</b> and <b>bob</b> (password <code>Password123!</code>)</p>
+  <ol style="font-size:17pt;line-height:1.5">
+    <li>Map: locate, nearest-first list, tap a shop → add place</li>
+    <li>Friends ⇄ Everyone averages; co-written entry and edit conflict</li>
+    <li>Dining session: dish scores appear live in the other browser</li>
+    <li>Play: draw together, save as a diary, check who can read it</li>
+  </ol>
+  <div class="no">14</div></div>
+
+<div class="s"><h2>Quality and deployment</h2>
+  <div class="row" style="gap:6mm">
+    <div class="kpi"><div class="big">405</div><p>API tests on real PostGIS · 98% statement coverage</p></div>
+    <div class="kpi"><div class="big">22</div><p>Playwright browser tests incl. axe accessibility, 360 px, two-browser realtime</p></div>
+    <div class="kpi"><div class="big">91%</div><p>mutation score (Stryker)</p></div>
+    <div class="kpi"><div class="big">4</div><p>required CI checks before merging to main / develop</p></div>
+  </div>
+  <ul style="margin-top:10mm">
+    <li>main / develop + feature, fix, release and hotfix branches; previews per pull request on a separate database</li>
+    <li>Releases v1.0.0 → v1.3.0, changelog, daily production smoke test</li>
+  </ul>
+  <div class="no">15</div></div>
+
+<div class="s"><h2>Real test runs</h2>
+  <div class="row" style="gap:6mm">
+    <div><img class="shot" src="img/coverage-report.png" alt="Istanbul coverage: 98.41% statements, 88.85% branches, 99.3% functions, 99.29% lines">
+      <p class="cap">405 API tests on PostGIS · <code>npm run test:coverage</code></p></div>
+    <div><img class="shot" src="img/playwright-report.png" alt="Playwright report: 22 passed, 0 failed, 0 flaky">
+      <p class="cap">22 browser tests against the bundle · <code>npm run test:e2e</code></p></div>
+  </div>
+  <div class="no">16</div></div>
+
+<div class="s"><h2>Limitations, next steps and AI use</h2>
+  <div class="row"><div><ul>
+    <li>Cold starts on free plans → paid tier or scheduled warm-up</li>
+    <li>Friends' average depends on the viewer, so it is computed per request</li>
+    <li>OSM shops lack opening hours; no photo upload yet</li>
+    <li>Emails not verified; login rate limit per instance</li>
+  </ul></div><div><ul>
+    <li><b>Vibe-coding route</b>: Claude Code generated most code; I set the scope and decisions, set up all services, tested on devices, reviewed and merged</li>
+    <li>Everything is verified by tests and declared in <code>ai-use.md</code></li>
+  </ul></div></div>
+  <p style="margin-top:14mm;font-size:26pt"><b>Thank you · Questions?</b></p>
+  <div class="no">17</div></div>
+
+</body></html>

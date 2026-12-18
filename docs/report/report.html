@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>COMP3421 Final Project Report — Pinty</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+  :root { --ink: #1c1b22; --muted: #5f5d6b; --accent: #8a2373; --accent2: #7b2fbe; --line: #e3dfe9; --soft: #f7f3fa; }
+  * { box-sizing: border-box; }
+  html { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 10pt; line-height: 1.45; color: var(--ink); }
+  body { margin: 0; }
+  h1, h2, h3 { line-height: 1.2; letter-spacing: -0.01em; }
+  h2 { font-size: 15pt; margin: 0 0 8pt; padding-top: 2pt; color: var(--accent); break-after: avoid; }
+  h2 .n { color: var(--accent2); margin-right: 6pt; }
+  h3 { font-size: 11pt; margin: 12pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+  li { margin: 0 0 2pt; }
+  section { margin-top: 14pt; }
+  section.app { break-before: page; margin-top: 0; }
+  .cover { break-after: page; }
+  section.cont { break-before: auto; margin-top: 14pt; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 8.6pt; break-inside: auto; }
+  th, td { text-align: left; vertical-align: top; padding: 3.5pt 5pt; border-bottom: 0.6pt solid var(--line); }
+  th { background: var(--soft); font-weight: 650; color: #3b2a52; }
+  tr { break-inside: avoid; }
+  code, pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; }
+  code { background: var(--soft); padding: 0 2pt; border-radius: 2pt; }
+  pre { background: #faf8fc; border: 0.6pt solid var(--line); border-left: 2.5pt solid var(--accent2); padding: 6pt 8pt; margin: 4pt 0 8pt; white-space: pre-wrap; break-inside: avoid; line-height: 1.35; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.5pt; }
+  figure { margin: 6pt 0 10pt; break-inside: avoid; }
+  figcaption { font-size: 8.5pt; color: var(--muted); margin-top: 3pt; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7pt; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; }
+  .shot { width: 100%; border: 0.6pt solid var(--line); border-radius: 4pt; display: block; }
+  .note { background: var(--soft); border-left: 2.5pt solid var(--accent); padding: 5pt 8pt; margin: 6pt 0 8pt; font-size: 9pt; break-inside: avoid; }
+  .pill { display: inline-block; padding: 0 5pt; border-radius: 8pt; background: #efe6f5; color: #5b2a77; font-size: 7.8pt; font-weight: 600; }
+  .ok { color: #1a7f45; font-weight: 600; }
+  svg text { font-family: Inter, "DejaVu Sans", sans-serif; }
+  /* Cover */
+  .cover { height: 258mm; display: flex; flex-direction: column; justify-content: space-between; }
+  .cover .band { height: 6pt; background: linear-gradient(90deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5); border-radius: 3pt; }
+  .cover h1 { font-size: 34pt; margin: 18pt 0 4pt; color: var(--ink); }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin-bottom: 18pt; }
+  .cover table { font-size: 10pt; width: 70%; }
+  .cover td:first-child { color: var(--muted); width: 38%; }
+  .toc { columns: 2; font-size: 9.5pt; margin-top: 10pt; }
+  .toc div { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div>
+    <div class="band"></div>
+    <p class="muted" style="margin-top:14pt">COMP3421 Web Application Design and Development · Final Project · Semester 1, 2026/27</p>
+    <h1>Pinty</h1>
+    <div class="sub">A collaborative map diary for friends: shared maps, co-written entries, friends-only ratings, dining sessions and drawing together</div>
+    <table>
+      <tr><td>Group</td><td>Group 2 (solo)</td></tr>
+      <tr><td>Member</td><td>Liu Yiyuan<span class="sid"> · <!--SID--></span> · TUT005</td></tr>
+      <tr><td>Coding route</td><td>Vibe coding (AI-generated code declared in <code>ai-use.md</code>)</td></tr>
+      <tr><td>Deployment</td><td><b>https://pinty-pied.vercel.app</b> (bonus claimed)</td></tr>
+      <tr><td>Version</td><td>v1.3.0 (see <code>CHANGELOG.md</code>)</td></tr>
+      <tr><td>Test accounts</td><td><code>alice</code>, <code>bob</code>, <code>carol</code>, <code>dave</code> · password <code>Password123!</code></td></tr>
+      <tr><td>Demo data (live site)</td><td>25 more users and 10 shared maps of real Kowloon places (OpenStreetMap): about 120 places, 280 entries, 45 diaries, written through the public API by <code>tools/demo-data/seed.js</code></td></tr>
+      <tr><td>Submitted</td><td>December 2026</td></tr>
+    </table>
+  </div>
+  <div>
+    <h3>Contents</h3>
+    <div class="toc">
+      <div>1 Abstract and introduction</div><div>2 Requirements and features</div><div>3 Architecture</div>
+      <div>4 Data model and API</div><div>5 Implementation</div><div>6 UI and UX</div><div>7 Testing</div>
+      <div>8 Deployment and operations</div><div>9 Limitations and future work</div><div>10 Individual contribution</div>
+      <div>References</div><div>Appendix A · User manual</div><div>Appendix B · AI use</div>
+      <div>Appendix C · Third-party assets</div><div>Appendix D · Full endpoint table</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 1 ============ -->
+<section>
+<h2><span class="n">1</span>Abstract and introduction</h2>
+<p><b>Abstract.</b> Personal discoveries such as a rooftop café, a hiking shortcut or a disappointing restaurant usually end up scattered across notes and chats. Public review sites mix in strangers, bots and advertisers, so their scores are hard to trust. <b>Pinty</b> is a collaborative map diary for small circles of friends. Users pin places on shared maps and write dated entries, which friends can co-write, each adding their own rating. Every place shows an average computed <i>only from the viewer and their accepted friends</i>, with an optional anonymous public average beside it. On top of this <b>Eat</b> side, the <b>Play</b> side holds diaries with text and hand drawings, at a visibility each author chooses, and shared boards that friends draw on together in real time. At a meal, a <b>dining session</b> lets everyone score each dish on their own phone, live, before the meal is saved as one co-written entry. The single-page client uses plain HTML, CSS and JavaScript with MapLibre GL. An Express REST API validates every input and enforces friendship and map-role permissions. PostgreSQL with PostGIS stores everything, and the app is deployed on Vercel with Neon.</p>
+<p><b>Target users</b> are PolyU students and their friend groups. They want a private, trustworthy record of places, plus a way to decide where to go based on people they actually know.</p>
+<p><b>What changed since the outline.</b> All nine MVP items from the Week 8 outline are complete. The outline's own rule was <i>"advanced features start only after the core flows are stable… if time is short, cut stretch features first, then optional ones"</i>, and that order was followed. Every item the outline listed beyond the MVP, and what happened to it:</p>
+<table>
+  <tr><th style="width:18%">Outline tier</th><th style="width:34%">Item</th><th style="width:14%">Status</th><th>Notes</th></tr>
+  <tr><td>Optional</td><td>Nearby queries</td><td class="ok">Done</td><td>PostGIS <code>ST_DWithin</code> radius search; list sorted by distance</td></tr>
+  <tr><td>Optional</td><td>Live co-editing (WebSocket + Yjs)</td><td>Done differently</td><td>Live dining sessions and shared drawing boards over Ably, because serverless hosting cannot hold WebSockets. Entries are not edited live; version checks (§5.3) prevent overwrites</td></tr>
+  <tr><td>Optional</td><td>Date-range queries</td><td>Cut</td><td>Place timelines are already sorted by visit date</td></tr>
+  <tr><td>Optional</td><td>Photo upload with EXIF location</td><td>Cut</td><td>Needs object storage; future work (§9)</td></tr>
+  <tr><td>Optional</td><td>Dynamic vector tiles (<code>ST_AsMVT</code>)</td><td>Cut</td><td>Not needed at this data size: a map's places are sent as one GeoJSON collection (the API also accepts a bounding-box filter)</td></tr>
+  <tr><td>Stretch</td><td>Public map gallery; lines and polygons; GeoJSON import/export</td><td>Cut</td><td>Cut first, as the outline planned</td></tr>
+</table>
+<p>Extensions not in the outline, added once the core passed its tests: Google sign-in, tappable basemap shops, public ratings, dining sessions, diaries and shared drawing boards. Nothing cut is half-built in the app: each cut item is simply absent. Hosting moved from Render (which requires a credit card) to Vercel + Neon.</p>
+<p><b>Complete before large.</b> Scope was only widened once everything already built was finished, tested and deployed. Each listed feature works end to end on the live site, with no placeholder screens, disabled buttons or "coming soon" items. Anything not finished (photos, notifications) was left out of the app entirely and is listed as future work in §9. Stability evidence: 405 API tests, 22 browser tests and 4 required CI checks on every change; a smoke test of the live site (13/13 passing on 8 Dec 2026); and a full two-person run of every main flow against production in two real browsers, with live updates over Ably (§8).</p>
+
+<h2 style="margin-top:14pt"><span class="n">2</span>Requirements and features</h2>
+<table>
+  <tr><th style="width:24%">Feature</th><th>What a user can do</th><th style="width:15%">Outline</th></tr>
+  <tr><td>Accounts</td><td>Register, log in and out (bcrypt, server sessions); <b>Sign in with Google</b> (OpenID Connect + PKCE); profile and settings page</td><td>MVP + extended</td></tr>
+  <tr><td>Friends</td><td>Send, accept, decline and cancel requests; unfriend</td><td>MVP</td></tr>
+  <tr><td>Maps</td><td>Create, edit, delete; private or shared; colour and icon; filter my maps</td><td>MVP</td></tr>
+  <tr><td>Members</td><td>Invite friends as editor or viewer, change role, remove, leave</td><td>MVP</td></tr>
+  <tr><td>Places</td><td>Add by click, at map centre, <b>at my location</b> or <b>from a tapped basemap shop</b>; drag to move; edit; delete</td><td>MVP + extended</td></tr>
+  <tr><td>Entries</td><td>Write, edit and delete dated entries; place timeline; <b>co-authors</b> with their own ratings; version check with a side-by-side conflict dialog</td><td>MVP</td></tr>
+  <tr><td>Ratings</td><td>Friends-only average computed in SQL; <b>anonymous public average</b> (shown from 3 raters, with an opt-out); Friends ⇄ Everyone switch remembered per user</td><td>MVP + extended</td></tr>
+  <tr><td>Location</td><td>Locate me; list sorted by distance (PostGIS geography); nearby-radius API</td><td>Optional → done</td></tr>
+  <tr><td>Dining sessions</td><td>Start a session at a place with friends; everyone adds and scores dishes <b>live</b>; each gives an overall score; saved as a co-written entry with a dish table</td><td>Extension</td></tr>
+  <tr><td>Diaries (Play)</td><td>Write a diary with text and/or a hand drawing at a place; visibility only me / friends / everyone on the map; read friends' diaries at the same place</td><td>Extension</td></tr>
+  <tr><td>Shared boards</td><td>Draw on one canvas together; strokes stream live while drawing; undo; save as a shared diary</td><td>Optional (live co-editing) → done</td></tr>
+  <tr><td>Persistence</td><td>Everything is stored in PostgreSQL + PostGIS; places are served as GeoJSON; data survives restarts (tested)</td><td>MVP</td></tr>
+</table>
+<h3>Scope against the course baseline (solo)</h3>
+<table>
+  <tr><th>Criterion</th><th>Solo baseline</th><th>Pinty</th></tr>
+  <tr><td>Functional views</td><td>3+</td><td><b>13</b>: login, register, Google sign-up, home, my maps, map editor, map settings, place (Eat/Play), friends, profile, dining session, diary editor, shared board</td></tr>
+  <tr><td>Data entities</td><td>2+</td><td><b>15 tables</b> (Fig. 2)</td></tr>
+  <tr><td>Complete CRUD flows</td><td>2+</td><td><b>9</b>: maps, members, places, entries, co-authors, friends, dining sessions and dishes, diaries, board strokes</td></tr>
+  <tr><td>Server API / database</td><td>Optional</td><td>Express REST API (60+ endpoints) and PostgreSQL + PostGIS</td></tr>
+  <tr><td>Testing</td><td>Manual test table</td><td>Manual table (§7) + 405 API tests + 22 browser tests + mutation testing + performance tests (§7.5)</td></tr>
+</table>
+</section>
+
+<!-- ============ 3 ============ -->
+<section>
+<h2><span class="n">3</span>Architecture</h2>
+<figure>
+<svg viewBox="0 0 760 330" width="100%" role="img" aria-label="Architecture diagram">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7b2fbe"/></marker></defs>
+  <style>.b{fill:#faf7fc;stroke:#b9a3cf;stroke-width:1.2;rx:10}.h{font-size:12px;font-weight:700;fill:#3b2a52}.t{font-size:10px;fill:#4a4757}.l{stroke:#7b2fbe;stroke-width:1.3;fill:none;marker-end:url(#a)}.lb{font-size:9px;fill:#7b2fbe}.ext{fill:#fff7ec;stroke:#f0b878}</style>
+  <!-- Browser -->
+  <rect class="b" x="10" y="20" width="215" height="290"/>
+  <text class="h" x="22" y="42">Browser (single-page app)</text>
+  <text class="t" x="22" y="62">main.js — hash router, views</text>
+  <text class="t" x="22" y="78">views/ — map editor, place, dining,</text>
+  <text class="t" x="34" y="92">diary editor, board, friends, …</text>
+  <text class="t" x="22" y="108">components/ — modal, toast, sketch,</text>
+  <text class="t" x="34" y="122">dining banner, rating input</text>
+  <text class="t" x="22" y="138">api.js — fetch wrapper, one error shape</text>
+  <text class="t" x="22" y="154">realtime.js — Ably SSE + polling fallback</text>
+  <text class="t" x="22" y="170">dom.js — safe builder (textContent only)</text>
+  <text class="t" x="22" y="186">MapLibre GL JS (loaded on map view)</text>
+  <text class="t" x="22" y="210">HTML · CSS (Grid/Flexbox, liquid glass)</text>
+  <text class="t" x="22" y="226">ES modules, no framework, no build</text>
+  <!-- Vercel -->
+  <rect class="b" x="275" y="20" width="250" height="290"/>
+  <text class="h" x="287" y="42">Vercel</text>
+  <rect x="287" y="52" width="226" height="40" rx="7" fill="#fff" stroke="#d8cbe6"/>
+  <text class="t" x="297" y="68">CDN: client/ as hashed, immutable assets</text>
+  <text class="t" x="297" y="83">+ Helmet-equivalent security headers</text>
+  <rect x="287" y="102" width="226" height="196" rx="7" fill="#fff" stroke="#d8cbe6"/>
+  <text class="t" x="297" y="118" style="font-weight:700">Serverless function: Express 5</text>
+  <text class="t" x="297" y="136">helmet · json limit · session (in Postgres)</text>
+  <text class="t" x="297" y="151">rate limit (auth) · requireJson (CSRF)</text>
+  <text class="t" x="297" y="170">routes → validate → requireAuth</text>
+  <text class="t" x="297" y="185">→ loadMap/Place/Entry/Session/Board</text>
+  <text class="t" x="297" y="200">→ requireMapRole(min) → controller</text>
+  <text class="t" x="297" y="215">→ service (parameterised SQL)</text>
+  <text class="t" x="297" y="234">services: permissions, places, entries,</text>
+  <text class="t" x="297" y="249">sessions, diaries, boards, google,</text>
+  <text class="t" x="297" y="264">realtime (Ably publish + tokens)</text>
+  <text class="t" x="297" y="284">errorHandler → { error: { code, … } }</text>
+  <!-- DB -->
+  <rect class="b" x="575" y="20" width="175" height="120"/>
+  <text class="h" x="587" y="42">Neon PostgreSQL</text>
+  <text class="t" x="587" y="60">+ PostGIS, citext</text>
+  <text class="t" x="587" y="78">15 tables, 1 view,</text>
+  <text class="t" x="587" y="93">diary_visible_to() function</text>
+  <text class="t" x="587" y="111">migrations at build time</text>
+  <text class="t" x="587" y="126">pooled (app) / direct (migrate)</text>
+  <!-- externals -->
+  <rect class="b ext" x="575" y="160" width="175" height="42"/>
+  <text class="h" x="587" y="178">Ably (realtime)</text>
+  <text class="t" x="587" y="194">REST publish · SSE subscribe</text>
+  <rect class="b ext" x="575" y="212" width="175" height="42"/>
+  <text class="h" x="587" y="230">Google OAuth</text>
+  <text class="t" x="587" y="246">OpenID Connect + PKCE</text>
+  <rect class="b ext" x="575" y="264" width="175" height="42"/>
+  <text class="h" x="587" y="282">OpenFreeMap tiles</text>
+  <text class="t" x="587" y="298">OSM basemap + POIs</text>
+  <!-- arrows -->
+  <path class="l" d="M225,120 L285,120"/><text class="lb" x="229" y="113">JSON /api/*</text>
+  <path class="l" d="M225,72 L285,72"/><text class="lb" x="231" y="66">assets</text>
+  <path class="l" d="M513,80 L573,80"/><text class="lb" x="520" y="73">SQL</text>
+  <path class="l" d="M513,182 L573,182"/><text class="lb" x="518" y="176">publish</text>
+  <path class="l" d="M513,234 L573,234"/><text class="lb" x="518" y="228">token</text>
+  <path class="l" d="M575,196 C420,330 260,300 227,250"/><text class="lb" x="330" y="322">SSE: live updates (and pen strokes on boards)</text>
+  <path class="l" d="M575,286 C450,315 300,320 227,290"/>
+</svg>
+<figcaption>Figure 1. Architecture. The browser talks only to its own origin for data (<code>/api/*</code>), plus the tile server for the basemap and Ably for live updates. One Express app serves both production (Vercel) and local runs (<code>npm run dev</code> or Docker).</figcaption>
+</figure>
+<h3>Technology choices and why</h3>
+<table>
+  <tr><th style="width:20%">Layer</th><th style="width:26%">Choice</th><th>Reason</th></tr>
+  <tr><td>Client</td><td>HTML, CSS, JavaScript ES modules; MapLibre GL JS 5.6</td><td>Matches the course stack. With no framework, every line is explainable. MapLibre is an open-source WebGL map with no API key needed.</td></tr>
+  <tr><td>Server</td><td>Node.js 22, Express 5, express-validator, express-session, Helmet, bcrypt</td><td>Taught in the course. Express 5 handles async errors natively. Sessions are stored in Postgres, so logins survive restarts and serverless cold starts.</td></tr>
+  <tr><td>Database</td><td>PostgreSQL + PostGIS</td><td>Real geometry types and indexes: bounding-box queries (<code>&amp;&amp;</code>), distances in metres (<code>geography</code>, <code>ST_DWithin</code>), GeoJSON output (<code>ST_AsGeoJSON</code>). Relational data with foreign keys and checks.</td></tr>
+  <tr><td>Realtime</td><td>Ably (REST + Server-Sent Events)</td><td>Vercel functions cannot hold WebSockets. Ably delivers messages, and the browser needs only <code>EventSource</code>, with no SDK. Polling is the fallback.</td></tr>
+  <tr><td>Hosting</td><td>Vercel + Neon (free, no credit card); Docker/Render as an alternative</td><td>Same origin for the app and the API (simple cookies, no CORS). Preview deployments for every PR, with a separate Neon branch database.</td></tr>
+  <tr><td>Quality</td><td>Jest, Supertest, Playwright, axe-core, Stryker, ESLint, GitHub Actions</td><td>Tests run against a real PostGIS database, real browsers and accessibility scans. Mutation testing checks that the tests themselves can catch bugs.</td></tr>
+</table>
+<h3>Components and responsibilities</h3>
+<ul>
+  <li><b>Routes</b> declare the request pipeline. <b>Validations</b> (express-validator) reject bad input with <code>400</code> and per-field messages. <b>Loaders</b> find the map a request touches (from a place, entry, session, board or diary) and set <code>req.mapId</code>. Then a single middleware, <code>requireMapRole(min)</code>, decides access. This puts every permission rule in one place: <code>services/permissions.js</code> resolves the role in one SQL query.</li>
+  <li><b>Controllers</b> are thin: they parse the request, call a service and send JSON. <b>Services</b> hold the business rules and all SQL, which is parameterised throughout. <b>errorHandler</b> turns every error into <code>{ error: { code, message, details } }</code>.</li>
+  <li>On the client, each <b>view</b> exports <code>render(app, params)</code> and <code>destroy()</code>. The router calls <code>destroy</code> before switching views, which stops timers and live connections and frees the map's WebGL context.</li>
+</ul>
+</section>
+
+<!-- ============ 4 ============ -->
+<section>
+<h2><span class="n">4</span>Data model and API</h2>
+<figure>
+<svg viewBox="0 0 760 440" width="86%" style="display:block;margin:0 auto" role="img" aria-label="Entity relationship diagram">
+  <style>.e{fill:#fff;stroke:#b9a3cf;stroke-width:1.2}.eh{fill:#efe6f5}.n{font-size:11px;font-weight:700;fill:#3b2a52}.c{font-size:9px;fill:#4a4757}.r{stroke:#9a7fb5;stroke-width:1.1;fill:none}.m{font-size:9px;fill:#8a2373;font-weight:700}</style>
+  <!-- users -->
+  <g transform="translate(300,10)"><rect class="e" width="160" height="96" rx="6"/><rect class="eh" width="160" height="20" rx="6"/><text class="n" x="8" y="14">users</text>
+    <text class="c" x="8" y="34">id PK · username (citext, unique)</text><text class="c" x="8" y="47">email (unique) · display_name</text><text class="c" x="8" y="60">password_hash? · google_sub?</text><text class="c" x="8" y="73">share_ratings · rating_scope</text><text class="c" x="8" y="86">CHECK has a login method</text></g>
+  <!-- friendships -->
+  <g transform="translate(560,10)"><rect class="e" width="190" height="70" rx="6"/><rect class="eh" width="190" height="20" rx="6"/><text class="n" x="8" y="14">friendships</text>
+    <text class="c" x="8" y="34">requester_id FK · addressee_id FK</text><text class="c" x="8" y="47">status pending|accepted</text><text class="c" x="8" y="60">unique pair (LEAST, GREATEST)</text></g>
+  <!-- maps -->
+  <g transform="translate(20,10)"><rect class="e" width="170" height="70" rx="6"/><rect class="eh" width="170" height="20" rx="6"/><text class="n" x="8" y="14">maps</text>
+    <text class="c" x="8" y="34">id PK · owner_id FK → users</text><text class="c" x="8" y="47">title · description · colour · icon</text><text class="c" x="8" y="60">visibility private|shared</text></g>
+  <!-- map_members -->
+  <g transform="translate(20,110)"><rect class="e" width="170" height="56" rx="6"/><rect class="eh" width="170" height="20" rx="6"/><text class="n" x="8" y="14">map_members</text>
+    <text class="c" x="8" y="34">(map_id, user_id) PK</text><text class="c" x="8" y="47">role editor|viewer</text></g>
+  <!-- places -->
+  <g transform="translate(20,200)"><rect class="e" width="170" height="70" rx="6"/><rect class="eh" width="170" height="20" rx="6"/><text class="n" x="8" y="14">places</text>
+    <text class="c" x="8" y="34">id PK · map_id FK · created_by FK</text><text class="c" x="8" y="47">name · category · osm_id?</text><text class="c" x="8" y="60">geom geometry(Point,4326) GiST</text></g>
+  <!-- entries -->
+  <g transform="translate(230,200)"><rect class="e" width="150" height="70" rx="6"/><rect class="eh" width="150" height="20" rx="6"/><text class="n" x="8" y="14">entries</text>
+    <text class="c" x="8" y="34">id PK · place_id FK</text><text class="c" x="8" y="47">visit_date · title · body</text><text class="c" x="8" y="60">version (optimistic lock)</text></g>
+  <!-- entry_authors -->
+  <g transform="translate(410,140)"><rect class="e" width="150" height="56" rx="6"/><rect class="eh" width="150" height="20" rx="6"/><text class="n" x="8" y="14">entry_authors</text>
+    <text class="c" x="8" y="34">(entry_id, user_id) PK</text><text class="c" x="8" y="47">rating 1–5 or null</text></g>
+  <!-- dining -->
+  <g transform="translate(230,300)"><rect class="e" width="150" height="70" rx="6"/><rect class="eh" width="150" height="20" rx="6"/><text class="n" x="8" y="14">dining_sessions</text>
+    <text class="c" x="8" y="34">id · place_id FK · host_id FK</text><text class="c" x="8" y="47">status open|rating|closed</text><text class="c" x="8" y="60">entry_id FK (when saved)</text></g>
+  <g transform="translate(410,300)"><rect class="e" width="150" height="44" rx="6"/><rect class="eh" width="150" height="20" rx="6"/><text class="n" x="8" y="14">dining_members</text><text class="c" x="8" y="34">(session, user) · overall_rating</text></g>
+  <g transform="translate(410,356)"><rect class="e" width="150" height="56" rx="6"/><rect class="eh" width="150" height="20" rx="6"/><text class="n" x="8" y="14">dishes → dish_ratings</text><text class="c" x="8" y="34">dish: id · session_id · name</text><text class="c" x="8" y="47">rating: (dish, user) · 1–5 · note</text></g>
+  <!-- diaries -->
+  <g transform="translate(20,300)"><rect class="e" width="170" height="84" rx="6"/><rect class="eh" width="170" height="20" rx="6"/><text class="n" x="8" y="14">diaries</text>
+    <text class="c" x="8" y="34">id · place_id FK · author_id FK</text><text class="c" x="8" y="47">title · body · drawing jsonb</text><text class="c" x="8" y="60">visibility private|friends|map</text><text class="c" x="8" y="73">board_id FK? (drawn together)</text></g>
+  <!-- boards -->
+  <g transform="translate(590,240)"><rect class="e" width="160" height="110" rx="6"/><rect class="eh" width="160" height="20" rx="6"/><text class="n" x="8" y="14">boards (+ members)</text>
+    <text class="c" x="8" y="34">id · place_id FK · host_id</text><text class="c" x="8" y="47">status open|closed</text><text class="c" x="8" y="66">board_members (board, user)</text><text class="c" x="8" y="85">board_strokes</text><text class="c" x="8" y="98">id · board_id · user_id · stroke</text></g>
+  <!-- relationships -->
+  <path class="r" d="M300,40 L190,40"/><text class="m" x="270" y="35">1</text><text class="m" x="195" y="35">*</text>
+  <path class="r" d="M460,40 L560,40"/><text class="m" x="466" y="35">1</text><text class="m" x="548" y="35">*</text>
+  <path class="r" d="M105,80 L105,110"/><text class="m" x="110" y="92">1 · *</text>
+  <path class="r" d="M105,166 L105,200"/>
+  <path class="r" d="M190,235 L230,235"/><text class="m" x="196" y="230">1 · *</text>
+  <path class="r" d="M380,225 L410,180"/><text class="m" x="382" y="200">1 · *</text>
+  <path class="r" d="M450,106 L470,140"/><text class="m" x="468" y="124">users 1 · *</text>
+  <path class="r" d="M305,270 L305,300"/><text class="m" x="310" y="288">entry 0..1</text>
+  <path class="r" d="M380,320 L410,320"/><path class="r" d="M380,355 L410,380"/>
+  <path class="r" d="M105,270 L105,300"/><text class="m" x="110" y="288">1 · *</text>
+  <path class="r" d="M105,384 L105,428 L670,428 L670,350"/><text class="m" x="575" y="423">0..1 board per diary</text>
+  </svg>
+<figcaption>Figure 2. Entity relationships (15 application tables plus the login-session store; <code>friend_pairs</code> is a view over accepted friendships; two summary tables kept by triggers, <code>place_ratings</code> and <code>place_public</code>, are not drawn, §5.2). Deleting a map cascades to its places, entries, sessions, diaries and boards (dining sessions, diaries and boards each belong to one place). Deleting a user keeps the places and entries they created (<code>created_by → NULL</code>) but removes their personal diaries.</figcaption>
+</figure>
+<p class="small"><b>Integrity in the schema, not only in code:</b> CHECK constraints on ratings, roles, statuses, visibility and colours; a unique index stops A→B and B→A friendships both existing; <code>users_has_login_method</code> requires a password or a Google id; a diary needs text, a drawing or a board. Full DDL: <code>source/database/schema.sql</code> (generated from the migrations, with a test that keeps it in sync).</p>
+<h3>Main endpoints</h3>
+<p class="small">All endpoints are JSON under <code>/api</code>. Writes must send <code>Content-Type: application/json</code> (otherwise 415). Errors are always <code>{ "error": { "code", "message", "details": [{ field, message }] } }</code>. A resource the caller may not see returns <b>404</b>, so its existence is not revealed; one they can see but lack the role for returns <b>403</b>. All 60+ endpoints are listed in Appendix D.</p>
+<table>
+  <tr><th style="width:8%">Method</th><th style="width:31%">Path</th><th style="width:22%">Input</th><th>Output / status</th></tr>
+  <tr><td>POST</td><td>/api/auth/register · /login</td><td>username, email, password, displayName</td><td>201/200 user + session cookie · 400, 401, 409</td></tr>
+  <tr><td>GET</td><td>/api/maps/:id/places?bbox=&amp;near=&amp;radius=</td><td>viewport, location</td><td>200 GeoJSON with <code>friendAvg</code>, <code>publicAvg</code>, <code>diaryCount</code>, <code>distanceM</code> · 404</td></tr>
+  <tr><td>POST</td><td>/api/maps/:id/places</td><td>name, category, lng, lat, osmId?</td><td>201 Feature · 400 · 403 viewer</td></tr>
+  <tr><td>PATCH</td><td>/api/entries/:id</td><td>If-Match: "v3"; title, body, visitDate</td><td>200 + new ETag · 412 VERSION_CONFLICT + current · 428 no If-Match</td></tr>
+  <tr><td>PUT</td><td>/api/entries/:id/authors/me/rating</td><td>rating 1–5 | null</td><td>200 (does not bump the version)</td></tr>
+  <tr><td>POST</td><td>/api/places/:id/sessions</td><td>memberIds[]</td><td>201 session · 403 NOT_A_FRIEND / NOT_AN_EDITOR</td></tr>
+  <tr><td>PUT</td><td>/api/sessions/:id/dishes/:dishId/rating</td><td>rating, note</td><td>200 session · 409 after ordering</td></tr>
+  <tr><td>POST</td><td>/api/sessions/:id/close</td><td>title?</td><td>201 { entryId } — co-written entry</td></tr>
+  <tr><td>POST</td><td>/api/places/:id/diaries</td><td>title, body, drawing (strokes), visibility</td><td>201 diary · 400 empty or bad drawing</td></tr>
+  <tr><td>POST</td><td>/api/boards/:id/strokes</td><td>stroke { c, w, e?, p[] }</td><td>201 { id } · 409 board saved</td></tr>
+  <tr><td>GET</td><td>/api/me/realtime?sessionId|boardId</td><td>—</td><td>200 { enabled, token, channels } (publish rights on boards only)</td></tr>
+  <tr><td>PATCH</td><td>/api/me/preferences</td><td>shareRatings, ratingScope</td><td>200 user · 400</td></tr>
+</table>
+</section>
+
+<!-- ============ 5 ============ -->
+<section>
+<h2><span class="n">5</span>Implementation</h2>
+<h3>5.1 One permission check for every route</h3>
+<p>Every map-scoped route loads the map it touches and then runs <code>requireMapRole('viewer' | 'editor' | 'owner')</code>. The role comes from one query, and a private map hides itself from members without deleting their membership:</p>
+<pre>SELECT CASE WHEN m.owner_id = $1         THEN 'owner'
+            WHEN m.visibility = 'shared' THEN mm.role END AS role
+FROM maps m LEFT JOIN map_members mm ON mm.map_id = m.id AND mm.user_id = $1
+WHERE m.id = $2          -- no role → 404 (hidden), role too low → 403</pre>
+<h3>5.2 Friends-only and public averages, kept by triggers</h3>
+<p>Both averages are <i>per person first, then across people</i>, so one prolific reviewer cannot dominate. The friends-only average counts only the viewer and their accepted friends. The public average covers every map's copy of the same real-world spot (same OpenStreetMap id, or the same name within 50 m), excludes users who opted out, and is returned only from 3 raters. Individual strangers' scores never leave the database. Computing this from every rating took 0.9 s for a 2,000-place map (§7.5), so the database keeps two summary tables up to date with triggers, in the same transaction as each change: <code>place_ratings</code> (each person's rating sum and count per place) and <code>place_public</code> (each place's public average, recomputed for every twin of a spot when a rating, a place or a sharing choice changes, under a per-place lock so concurrent writers cannot leave a stale figure). The map query then joins one row per place:</p>
+<pre>friend_avg AS (SELECT pr.place_id, AVG(pr.rating_sum::numeric / pr.rating_count) AS avg
+  FROM circle c JOIN place_ratings pr ON pr.user_id = c.user_id
+  JOIN target t ON t.id = pr.place_id GROUP BY pr.place_id)        -- target: the places asked for
+… 'publicAvg', CASE WHEN pp.raters >= 3 THEN ROUND(pp.avg, 1) END   -- LEFT JOIN place_public pp</pre>
+<h3>5.3 Co-writing without lost updates</h3>
+<p><code>GET</code> returns <code>ETag: "v&lt;version&gt;"</code> and <code>PATCH</code> must send <code>If-Match</code>. The version check and the write are a single statement, so nothing can slip in between. On <code>412</code> the client shows both versions side by side and keeps the draft (also backed up to <code>localStorage</code>). Each author's rating lives in its own row, so two people rating at once never conflict.</p>
+<pre>UPDATE entries SET title = COALESCE($3, title), body = COALESCE($4, body), version = version + 1
+WHERE id = $1 AND version = $2        -- rowCount 0 → 412 VERSION_CONFLICT + the current entry</pre>
+<h3>5.4 Diary visibility as one database function</h3>
+<p>Diaries are visible to <i>only me / friends / everyone on the map</i>. Board diaries are visible to their members (and to friends of any member, under the "friends" setting). The rule is written once, in SQL, and decides every diary list. The map's diary counts use the same rule written out in the query, because PostgreSQL runs a function with subqueries row by row (12× slower for 13,000 diaries); a test checks the two agree for every diary and viewer:</p>
+<pre>CREATE FUNCTION diary_visible_to(d diaries, viewer INT) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT d.author_id = viewer OR d.visibility = 'map'
+      OR (d.board_id IS NOT NULL AND EXISTS (SELECT 1 FROM board_members bm WHERE bm.board_id = d.board_id AND bm.user_id = viewer))
+      OR (d.visibility = 'friends' AND EXISTS (SELECT 1 FROM friend_pairs fp WHERE fp.user_id = viewer
+            AND (fp.friend_id = d.author_id OR fp.friend_id IN (SELECT user_id FROM board_members WHERE board_id = d.board_id)))) $$;</pre>
+<h3>5.5 Live updates on serverless hosting</h3>
+<p>After each write in a dining session or board, the server publishes a tiny "changed" message to Ably, and browsers refetch. Browsers receive over <b>Server-Sent Events</b> with a short-lived token. The token grants subscribe-only rights, except on a board's own channel, where it also grants publish. That lets pen points stream <i>browser to browser while drawing</i> (about 16 messages a second), while each finished stroke is saved through the API, and that saved list is what everyone converges on. Without a key, or if the stream drops, the client polls (every 3 s for sessions, 1.5 s for boards). A production incident shaped the final design: Ably rejected the server's publishes with <i>"operation not permitted as it requires an identified client"</i>. The server now requests its own token as <code>pinty-server</code>, caches it, shares it between concurrent publishes and renews it after a 401 (§7.4).</p>
+<h3>5.6 Drawings as vectors</h3>
+<p>Drawings are stored as strokes <code>{ c: colour, w: width, e: eraser?, p: [[x, y], …] }</code>, with coordinates as integers 0–10 000 of the canvas width and height. A drawing therefore renders identically at any size and resolution. It is small (a sketch is a few kB, against hundreds of kB for an image), it is validated field by field on the server, and it needs no file storage. The canvas scales to the device pixel ratio, smooths strokes with quadratic curves, and keeps a fixed 3:4 ratio that fits between the header and the bottom dock.</p>
+<h3>5.7 Security basics</h3>
+<p>bcrypt (cost 12) with a precomputed dummy hash, so unknown usernames take the same time. Sessions are regenerated on login, with <code>httpOnly</code>, <code>sameSite=lax</code> and <code>secure</code> cookies. Every write must be JSON (CSRF defence). Helmet sets a strict CSP. Login is rate-limited. All SQL is parameterised. User content is rendered with <code>textContent</code>, never <code>innerHTML</code>. Google sign-in uses PKCE, state and nonce, and links accounts by Google id, never by email, to prevent pre-hijacking. Secrets live only in Vercel and in <code>.env</code>; <code>.env.example</code> is shipped instead.</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section>
+<h2><span class="n">6</span>UI and UX</h2>
+<p><b>Design system.</b> The palette is the Instagram gradient (purple → magenta → orange → yellow) for the brand and the background glow, over white. Primary buttons use the gradient's purple-magenta end, so white text stays WCAG AA. Surfaces are <i>liquid glass</i>: translucent fill, a sheen, blur and saturation, and bright inner edges, with a solid fallback when blur is unsupported or the user prefers reduced transparency. Shapes follow one rule: containers 24 px, content blocks 16 px, anything you tap a pill, dots a circle. Navigation is a floating tab bar at the bottom, and every mode switch (Eat ⇄ Play, Friends ⇄ Everyone, Write ⇄ Draw) sits in a glass dock just above it, within thumb reach on phones. Light and dark mode follow the system.</p>
+<figure>
+  <img class="shot" style="width:60%;margin:0 auto" src="img/d-map.jpg" alt="Desktop map view with floating place panel, popup and bottom dock">
+  <figcaption>Figure 3. Desktop, map view (1280 px). The floating glass panel lists places nearest first. The popup shows the friends-only average. Eat | Play and Friends | Everyone sit in the bottom dock.</figcaption>
+</figure>
+<figure>
+  <div class="grid4">
+    <img class="shot" src="img/m-home.jpg" alt="Phone home with Eat and Play entrances">
+    <img class="shot" src="img/m-map.jpg" alt="Phone map with bottom sheet">
+    <img class="shot" src="img/m-dining.jpg" alt="Phone dining session with dish scores">
+    <img class="shot" src="img/m-draw.jpg" alt="Phone diary editor in draw mode">
+  </div>
+  <figcaption>Figure 4. Phone at <b>360 px</b>: home with Eat / Play entrances; map with an iOS-style bottom sheet; dining session with star scores; diary editor in Draw mode (the tab bar is hidden to give the canvas room).</figcaption>
+</figure>
+<figure>
+  <div class="grid2">
+    <img class="shot" src="img/d-place.jpg" alt="Place page with friends' and public averages">
+    <img class="shot" src="img/d-diaries.jpg" alt="Diaries at a place in Play mode">
+  </div>
+  <figcaption>Figure 5. Place page in Eat mode (friends-only and public averages, co-written entries) and in Play mode (diaries with drawings and their visibility).</figcaption>
+</figure>
+<p><b>Feedback and states.</b> Every list has loading skeletons, empty states with a next action, and error states with <i>Retry</i>. Forms show server validation messages under the field concerned. Toasts confirm saves. Live views show a <i>Live</i> or <i>Updating every few seconds</i> badge. A banner tells invited friends that a session or board is waiting for them.</p>
+<p><b>Accessibility.</b> Semantic landmarks and headings; every control is labelled; keyboard-only flows are tested; switches are <code>role="radio"</code> groups with arrow-key support; focus is always visible (a regression caught by a test); dialogs trap and return focus; the map's place list is the text alternative to the canvas. An axe-core scan runs in CI.</p>
+<p><b>Responsive evidence.</b> A script visits 14 pages at 320, 360, 390, 768, 1024 and 1440 px and fails on sideways scrolling or off-screen elements. Phone and desktop screenshots in light and dark mode were reviewed by hand. One overflow found on a real iPhone was fixed in v1.2.1 (§7.4).</p>
+</section>
+
+<!-- ============ 7 ============ -->
+<section>
+<h2><span class="n">7</span>Testing</h2>
+<h3>7.1 Plan</h3>
+<table>
+  <tr><th style="width:22%">Layer</th><th style="width:28%">Tool</th><th>What it proves</th><th style="width:15%">When</th></tr>
+  <tr><td>Lint</td><td>ESLint</td><td>No undefined variables or dead code</td><td>Every push</td></tr>
+  <tr><td>API and integration</td><td>Jest + Supertest, real PostGIS</td><td>Every endpoint, status code, permission and SQL rule, including race conditions</td><td>Every push</td></tr>
+  <tr><td>Permission matrix</td><td>Table-driven Jest test</td><td>Every protected endpoint × owner / editor / viewer / outsider / private-map member</td><td>Every push</td></tr>
+  <tr><td>Coverage gate</td><td>Jest thresholds</td><td>CI fails below 95% lines or 80% branches</td><td>Every push</td></tr>
+  <tr><td>End-to-end</td><td>Playwright + axe-core</td><td>Real UI flows in Chromium: keyboard use, 360 px layout, accessibility, no console errors, restart persistence, two-browser realtime</td><td>Every push</td></tr>
+  <tr><td>Production image</td><td>Docker + smoke script</td><td>The deployable image starts, migrates and serves the core flow</td><td>Every push</td></tr>
+  <tr><td>Mutation testing</td><td>Stryker</td><td>The tests fail when the code is changed to be wrong</td><td>Weekly</td></tr>
+  <tr><td>Production</td><td><code>npm run smoke</code>, two-browser check</td><td>The live site: database, HTTPS sessions, PostGIS writes, locking, realtime</td><td>Each release</td></tr>
+  <tr><td>Performance</td><td><code>npm run perf</code>, <code>perf:pages</code>, <code>Server-Timing</code></td><td>Latency percentiles, throughput under load, scaling with data size, page loads on slow 4G (§7.5)</td><td>Each optimisation</td></tr>
+</table>
+<h3>7.2 Results (v1.3.0)</h3>
+<p><span class="ok">405 / 405</span> API tests pass (21 suites). Coverage: <b>98.4%</b> statements, <b>88.9%</b> branches, <b>99.3%</b> functions, <b>99.3%</b> lines. <span class="ok">22 / 22</span> Playwright tests pass, run in CI against the minified bundle that production serves. The Stryker mutation score was <b>91.2%</b> (measured on v1.0.0; the build fails below 85%). All four CI checks are required by a GitHub ruleset before merging to <code>main</code> or <code>develop</code>.</p>
+<h3>7.3 Manual test table (executed 8 Dec 2026, local v1.2.5 and production)</h3>
+<table>
+  <tr><th style="width:4%">#</th><th style="width:30%">Case</th><th>Steps</th><th style="width:30%">Expected</th><th style="width:7%">Result</th></tr>
+  <tr><td>1</td><td>Register, refresh, log out, log in</td><td>Create an account; reload; Profile → Log out; log in</td><td>Still signed in after reload; can log back in</td><td class="ok">Pass</td></tr>
+  <tr><td>2</td><td>Server validation</td><td>Register with a taken username / short password</td><td>Message under the field; no account created</td><td class="ok">Pass</td></tr>
+  <tr><td>3</td><td>Sign in with Google</td><td>Continue with Google on the live site; choose a username</td><td>New account; logged in; Google email not linked to another account</td><td class="ok">Pass</td></tr>
+  <tr><td>4</td><td>Map and members</td><td>Create a shared map; invite a friend as editor; change to viewer</td><td>Viewer cannot add or drag places (403 shown)</td><td class="ok">Pass</td></tr>
+  <tr><td>5</td><td>Places</td><td>Add by click, at my location, from a tapped shop; drag; delete</td><td>Saved, persists after reload; shop name and category prefilled</td><td class="ok">Pass</td></tr>
+  <tr><td>6</td><td>Edit conflict</td><td>Two browsers edit the same entry; save both</td><td>Second gets the conflict dialog with both versions; draft kept</td><td class="ok">Pass</td></tr>
+  <tr><td>7</td><td>Friends-only average</td><td>alice and bob open Hung Hom Cooked Food Centre</td><td>alice 4.5 (dave hidden); bob 3.3; Everyone 3.3 (3 people)</td><td class="ok">Pass</td></tr>
+  <tr><td>8</td><td>Dining session, live</td><td>alice starts with bob; both score a dish; finish; overall; save</td><td>bob sees the dish in &lt; 1 s (Live); entry with dish table</td><td class="ok">Pass</td></tr>
+  <tr><td>9</td><td>Diary visibility</td><td>alice writes a "friends" diary with a drawing</td><td>bob (friend) sees it; dave (not a friend) does not</td><td class="ok">Pass</td></tr>
+  <tr><td>10</td><td>Shared board, live</td><td>alice and bob draw at the same time</td><td>The other's line appears before the pen lifts; saves as a shared diary</td><td class="ok">Pass</td></tr>
+  <tr><td>11</td><td>Private map</td><td>Owner makes a map private</td><td>Members get 404; access returns when shared again</td><td class="ok">Pass</td></tr>
+  <tr><td>12</td><td>Persistence</td><td>Restart the server; reload</td><td>Session and all data still there</td><td class="ok">Pass</td></tr>
+  <tr><td>13</td><td>Responsive / dark mode</td><td>360 px phone and desktop, light and dark</td><td>No overflow; readable contrast</td><td class="ok">Pass</td></tr>
+  <tr><td>14</td><td>Keyboard only</td><td>Log in, select a place, write an entry with Tab / Enter / arrows</td><td>Every step reachable; focus visible</td><td class="ok">Pass</td></tr>
+  <tr><td>15</td><td>No realtime key</td><td>Run without <code>ABLY_API_KEY</code></td><td>Sessions and boards still sync by polling; no errors</td><td class="ok">Pass</td></tr>
+</table>
+<h3>7.4 Bugs found and fixed, and lessons</h3>
+<ul>
+  <li><b>The e2e CI job had never run:</b> GitHub's <code>ubuntu-latest</code> moved to 26.04, where Playwright 1.56 has no Chromium. Fix: pin the runners to 24.04. <i>Lesson:</i> a green check means little unless the job actually ran tests.</li>
+  <li><b>Flaky accessibility scan:</b> axe ran mid-animation on a fading dialog. Fix: wait for animations to finish.</li>
+  <li><b>My maps overflow</b> (found on an iPhone): a list on a single card lost the card's padding. Fix: one card per map, plus a shape system app-wide.</li>
+  <li><b>Live updates never arrived in production:</b> the stored key was lower-cased when entered on a phone (Ably 404), and server publishes were anonymous (Ably 401, "requires an identified client"). Both were hidden because non-2xx answers were ignored. Fixes: extract and validate the key, log Ably's own message, and publish with an identified token. <i>Lesson:</i> make failures visible before trying to fix them.</li>
+  <li><b>Two bugs found while recording the backup demo (fixed in v1.2.5):</b> every entry without a dish table showed a stray word "false", because the native <code>Element.append()</code> turns <code>false</code> into text, unlike the project's <code>h()</code> helper. And in a dining session, a friend's update re-attached the add-dish form, which blurred the field and lost the rest of what was being typed. Each fix comes with a browser test that fails without it. <i>Lesson:</i> watching a full run of the real app catches what per-feature tests miss.</li>
+</ul>
+<p><b>Known bugs:</b> none open. Limitations are listed in §9.</p>
+<h3>7.5 Performance: method and results</h3>
+<p><b>Method.</b> A stress-test data set (<code>npm run perf:seed</code>, local only): 2,004 users, 12,010 places (2,009 on one map), 70,328 entries, 115,347 ratings, 20,002 diaries; the viewer's 152 friends rated 78,000 places. Every API response carries a <code>Server-Timing</code> header (server time, database time, number of queries), recorded per query with <code>AsyncLocalStorage</code>. <code>scripts/perf.js</code> times each endpoint 30 times (p50/p95/p99) and runs 1, 10 and 50 concurrent clients for 15 s; <code>scripts/perfPages.js</code> times cold page loads in Chromium, also on emulated slow 4G. <code>EXPLAIN ANALYZE</code> showed where time went before each change. Each step was measured before and after on the same machine (4 vCPU, PostgreSQL 16, noise about ±10%). Full tables: <code>source/docs/performance.md</code>.</p>
+<table>
+  <tr><th style="width:30%">Change (lecture topic)</th><th>What it does</th><th style="width:27%">Before → after</th></tr>
+  <tr><td>SQL rewrite (query optimisation)</td><td>Filter the requested places first; one row per place per figure; <code>UNION</code> of two indexed joins instead of an <code>OR</code> join; JIT off</td><td>Full map 1,173 → 692 ms; 2 km view 397 → 24 ms</td></tr>
+  <tr><td>Stored averages (pre-computation)</td><td>Trigger-maintained <code>place_ratings</code> and <code>place_public</code> (§5.2); diary count set-based</td><td>Full map 643 → <b>146 ms</b>; costs 0.7 ms per rating change</td></tr>
+  <tr><td>Keyset pagination (payload size)</td><td>20 entries per page after the last <code>(visit_date, id)</code>, on a matching index</td><td>Busiest place 22.8 ms, 151 KB → <b>5.6 ms, 10 KB</b></td></tr>
+  <tr><td>HTTP caching (Lecture 8)</td><td><code>Cache-Control: private, no-cache</code> + ETag: no shared cache keeps personal data; unchanged data is a 304</td><td>Revalidated map 590 KB → <b>0 KB</b></td></tr>
+  <tr><td>Bundling and minification (Lecture 10)</td><td>esbuild: 28 modules and 3 stylesheets → 2 hashed files, cached for a year</td><td>31 → 2 requests; JS 40 → 22 KB (Brotli); login on slow 4G 2.15 → <b>1.35 s</b></td></tr>
+</table>
+<p><b>Overall, 50 concurrent clients:</b> 12 → <b>97</b> requests per second, p95 7.8 s → <b>0.84 s</b>, no errors. Scaling: about 0.06 ms per place instead of 0.36 ms. <b>Correctness of the stored figures</b> is tested against a from-scratch computation after every kind of change, cascades, 400 random changes and two concurrent writers; on the full data set all 12,005 stored public averages matched. <b>Lesson:</b> measure first. The first rewrite was slower until <code>EXPLAIN</code> showed 883 ms of JIT compilation, and Node's <code>fetch()</code> silently disabled the 304 test by adding <code>Cache-Control: no-cache</code> to conditional requests.</p>
+<p><b>Re-run on one machine (18 Dec).</b> The original v1.2.5 and v1.3.0, run one after the other against the same data on a newer machine: full map 613 → <b>86 ms</b>, 2 km view 278 → <b>11 ms</b>, 50 clients 18.8 → <b>148 req/s</b> (p95 4.8 → 0.57 s); a from-scratch check found 0 differences in 88,249 + 12,005 stored rows. <b>Production (Singapore):</b> the server needs 2–12 ms per request (<code>Server-Timing</code>, 1.6–10 ms of it in the database). During the move, the function briefly ran in Singapore against the old database in Ohio and every query took 205–217 ms, which showed why the two must move together.</p>
+</section>
+
+<!-- ============ 8, 9, 10 ============ -->
+<section>
+<h2><span class="n">8</span>Deployment and operations</h2>
+<ul>
+  <li><b>Production:</b> <b>https://pinty-pied.vercel.app</b>. Vercel serves the front end from its CDN (bundled and minified by esbuild, content-hashed, one-year immutable caching, Brotli over HTTP/2, plus the same security headers Helmet sends), and <code>/api/*</code> runs the Express app as one serverless function in <code>sin1</code> (Singapore), next to the Neon database in <code>ap-southeast-1</code>; both moved there from the US in v1.3.0 to cut the round trip from Hong Kong (§7.5). Every build runs the migrations on a direct (non-pooled) connection; the app uses the pooled one.</li>
+  <li><b>Git workflow:</b> <code>main</code> = production, <code>develop</code> = integration, with <code>feature/</code>, <code>fix/</code>, <code>ui/</code>, <code>docs/</code>, <code>chore/</code>, <code>release/</code> and <code>hotfix/</code> branches (<code>CONTRIBUTING.md</code>). A GitHub ruleset protects <code>main</code> and <code>develop</code>: changes go through pull requests, all four CI checks must pass, and force-pushes and deletions are blocked. The public repository is a single-commit snapshot of the final <code>develop</code>, so that no personal details in the history are public; the private development repository and its pull-request history can be shown on request.</li>
+  <li><b>Previews:</b> every pull request gets its own Vercel preview URL (login-protected), backed by a separate Neon branch database, so previews never touch production data.</li>
+  <li><b>Secrets:</b> only in Vercel's encrypted environment variables (production and preview separated) and local <code>.env</code>. None are in the repository; <code>.env.example</code> documents them.</li>
+  <li><b>Operations:</b> <code>/api/health</code> checks the app and the database. A daily GitHub Actions workflow smoke-tests production. Runtime warnings (for example, realtime failures) are logged with the cause but never with secrets. Each release is merged from <code>develop</code> to <code>main</code> by pull request and listed in <code>CHANGELOG.md</code>: v1.0.0 → v1.3.0 in this term.</li>
+  <li><b>Verified on production (8 Dec 2026, v1.2.5):</b> <code>npm run smoke</code> passed 13/13. A scripted two-browser run (now <code>tools/video/record.js</code>, which also recorded the video presentation) completed the map, friends-only and public averages, a live dining session saved as an entry, and a shared board saved as a diary, with the <i>Live</i> badge (Ably) shown. The data it created was then deleted.</li>
+  <li><b>Local fallback for the demo:</b> <code>docker compose up -d &amp;&amp; npm run migrate &amp;&amp; npm run seed &amp;&amp; npm run dev</code>, with no cloud needed except map tiles.</li>
+</ul>
+
+<h2 style="margin-top:14pt"><span class="n">9</span>Limitations and future work</h2>
+<table>
+  <tr><th style="width:42%">Limitation</th><th>Future work</th></tr>
+  <tr><td>Cold starts on free plans: the first request after an idle period wakes the function and the database</td><td>A paid tier, or a scheduled request that keeps both warm</td></tr>
+  <tr><td>The map loads all of a map's places; the friends' average depends on the viewer, so it cannot be stored</td><td>Load only the visible area (<code>?bbox</code>, 16 ms for 125 places) and fetch more on pan</td></tr>
+  <tr><td>OpenStreetMap shops have names and types only</td><td>Optional opening hours from OSM tags; photos uploaded by users</td></tr>
+  <tr><td>"Same place" matching by name within 50 m can merge neighbouring namesakes</td><td>Prefer OSM ids; let users merge or split places</td></tr>
+  <tr><td>Login rate limit is per serverless instance</td><td>A shared store (e.g. Postgres or Redis) for the limiter</td></tr>
+  <tr><td>Emails are not verified</td><td>Email verification, then safe linking of Google to existing accounts</td></tr>
+  <tr><td>No photo upload; drawings capped at 1 500 strokes per board</td><td>Object storage for photos with EXIF location (an outline option)</td></tr>
+  <tr><td>No notifications outside the app</td><td>Web Push for invites to sessions and boards</td></tr>
+</table>
+
+<h2 style="margin-top:14pt"><span class="n">10</span>Individual contribution</h2>
+<p>This is a solo project. <b>Liu Yiyuan<span class="sid"> (<!--SID-->)</span> did 100% of the work</b>: product idea and outline, requirements and design decisions, account and deployment setup (Neon, Vercel, Google Cloud, Ably), device testing and bug reports, reviewing and merging pull requests, and this report. The application code was produced by the <b>vibe-coding</b> route with Claude Code, as declared in <code>ai-use.md</code> and summarised in Appendix B; the student is responsible for all of it. The signed solo statement is in <code>contribution-declaration.pdf</code>. Evidence: the Git history (commits and pull requests on GitHub), <code>CHANGELOG.md</code> and the CI runs.</p>
+
+<h2 style="margin-top:14pt">References</h2>
+<ol class="small">
+  <li>MapLibre GL JS documentation, maplibre.org (BSD-3-Clause).</li>
+  <li>OpenFreeMap, openfreemap.org; map data © OpenStreetMap contributors (ODbL), OpenMapTiles schema.</li>
+  <li>PostGIS manual: ST_DWithin, ST_Distance, geography type, postgis.net.</li>
+  <li>Express 5 and express-validator documentation, expressjs.com.</li>
+  <li>OWASP Cheat Sheets: Session Management, CSRF Prevention, Password Storage, cheatsheetseries.owasp.org.</li>
+  <li>RFC 9110 (HTTP Semantics), sections on ETag, If-Match and 412/428; RFC 7636 (PKCE); OpenID Connect Core 1.0.</li>
+  <li>Ably REST API and Server-Sent Events documentation, ably.com/docs.</li>
+  <li>Vercel and Neon documentation; GitHub Actions and repository rulesets documentation.</li>
+  <li>WCAG 2.1 and axe-core rules, w3.org and deque.com.</li>
+</ol>
+</section>
+
+<!-- ============ APPENDICES ============ -->
+<section class="app">
+<h2>Appendix A · User manual</h2>
+<h3>Install and run locally</h3>
+<pre>git clone https://github.com/4mthxmas20/pinty-map-diary.git &amp;&amp; cd pinty-map-diary/source
+npm install
+cp .env.example .env            # set SESSION_SECRET; optional: GOOGLE_*, ABLY_API_KEY
+docker compose up -d            # PostGIS on :5432 (or use your own PostgreSQL 16+ with PostGIS)
+npm run migrate                 # or: psql "$DATABASE_URL" -f database/schema.sql
+npm run seed                    # demo data + accounts alice / bob / carol / dave (Password123!)
+npm run dev                     # http://localhost:3000
+npm test &amp;&amp; npm run test:e2e     # 405 API tests, 22 browser tests</pre>
+<h3>Main flows</h3>
+<ol>
+  <li><b>Sign in</b> with a test account, or <i>Continue with Google</i> on the live site.</li>
+  <li><b>Home:</b> choose <b>Eat</b> or <b>Play</b>, then open <i>Eating in Hung Hom</i>. Allow location to sort places by distance.</li>
+  <li><b>Map:</b> <i>Add place</i> then click the map, or tap any shop on the basemap and choose <i>Add to this map</i>. Drag a point to move it. Switch <b>Friends | Everyone</b> in the bottom dock.</li>
+  <li><b>Place (Eat):</b> <i>Write an entry</i>; invite a friend as co-author; each author rates; edit at the same time in two browsers to see the conflict dialog.</li>
+  <li><b>Dining session:</b> on a place, <i>Start a dining session</i> → pick friends → everyone adds and scores dishes → host taps <i>Finish ordering</i> → everyone gives an overall score → host taps <i>Save as entry</i>.</li>
+  <li><b>Play:</b> on a place, <i>Write a diary</i> (switch <b>Write | Draw</b> at the bottom, choose who can read it), or <i>Draw together</i> → invite friends → draw → <i>Save as diary</i>.</li>
+  <li><b>Friends:</b> add by username; accept requests. <b>Profile:</b> public-rating opt-out, default rating view, log out.</li>
+</ol>
+
+<h2 style="margin-top:14pt">Appendix B · AI use (summary of <code>ai-use.md</code>)</h2>
+<p><b>Route: vibe coding.</b> Claude Code (Anthropic) generated most of the application code, the tests, the CI and deployment configuration, and drafts of the documentation. The student chose the product and scope, made the design decisions, set up every external account and secret, tested on real devices and reported bugs, and reviewed and merged the changes. The code was verified by 405 API tests (98.4% statement coverage), 22 browser tests, performance tests before and after each optimisation, mutation testing (91.2%), required CI checks, production smoke tests and manual testing (§7). The hand-coding bonus is <b>not</b> claimed. The narration of the video presentation is read by a text-to-speech voice (Kokoro-82M, run locally) from a script the student approved; the video shows the deployed application, recorded by a script that drives it in a real browser.</p>
+
+<h2 style="margin-top:14pt">Appendix C · Third-party libraries, services and assets</h2>
+<table>
+  <tr><th>Item</th><th>Use</th><th>Licence / terms</th></tr>
+  <tr><td>express, pg, express-session, connect-pg-simple, express-validator, helmet, express-rate-limit, bcrypt, node-pg-migrate, dotenv</td><td>Server</td><td>MIT (dotenv BSD-2-Clause)</td></tr>
+  <tr><td>MapLibre GL JS 5.6 (unpkg CDN)</td><td>Map rendering</td><td>BSD-3-Clause</td></tr>
+  <tr><td>OpenFreeMap "Liberty" style and tiles</td><td>Basemap and POIs</td><td>© OpenStreetMap contributors (ODbL), OpenMapTiles</td></tr>
+  <tr><td>PostGIS (database extension)</td><td>Spatial types and queries</td><td>GPL-2.0, not bundled</td></tr>
+  <tr><td>jest, supertest, eslint, @playwright/test, @axe-core/playwright, @stryker-mutator</td><td>Testing (dev only)</td><td>MIT / Apache-2.0 / MPL-2.0</td></tr>
+  <tr><td>Ably, Google Identity, Vercel, Neon</td><td>Realtime, sign-in, hosting, database</td><td>Free plans, used under their terms</td></tr>
+  <tr><td>Icons (inline SVG) and emoji</td><td>UI</td><td>Drawn for the project / system emoji fonts</td></tr>
+</table>
+<p class="small">No template was used. Demo data is fictional; there are no real personal data or secrets in the repository.</p>
+</section>
+
+<section class="app">
+<h2>Appendix D · Full endpoint table</h2>
+<p class="small">Generated from <code>source/README.md</code>. Access: <i>Viewer+</i>, <i>Editor+</i> and <i>Owner</i> refer to the caller's role on the map concerned; a map the caller cannot see answers 404.</p>
+<!--ENDPOINTS-->
+</section>
+
+</body>
+</html>

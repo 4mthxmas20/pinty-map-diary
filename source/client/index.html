@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinty</title>
+  <meta name="description" content="Pinty: maps you share with friends, with co-written entries and friends-only ratings.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23E4572E' d='M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z'/%3E%3C/svg%3E">
+  <!-- MapLibre GL JS, pinned version (BSD-3-Clause) -->
+  <!-- Start connections early: the map style, tiles and fonts come from OpenFreeMap -->
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <!-- Fetch every module at once instead of discovering them import by import -->
+  <link rel="modulepreload" href="js/api.js">
+  <link rel="modulepreload" href="js/components/conflictDialog.js">
+  <link rel="modulepreload" href="js/components/modal.js">
+  <link rel="modulepreload" href="js/components/ratingInput.js">
+  <link rel="modulepreload" href="js/components/toast.js">
+  <link rel="modulepreload" href="js/dom.js">
+  <link rel="modulepreload" href="js/forms.js">
+  <link rel="modulepreload" href="js/state.js">
+  <link rel="modulepreload" href="js/states.js">
+  <link rel="modulepreload" href="js/views/auth.js">
+  <link rel="modulepreload" href="js/views/basemapPois.js">
+  <link rel="modulepreload" href="js/views/friends.js">
+  <link rel="modulepreload" href="js/views/home.js">
+  <link rel="modulepreload" href="js/views/mapEditor.js">
+  <link rel="modulepreload" href="js/views/mapForm.js">
+  <link rel="modulepreload" href="js/views/mapSettings.js">
+  <link rel="modulepreload" href="js/views/myMaps.js">
+  <link rel="modulepreload" href="js/views/placeForm.js">
+  <link rel="modulepreload" href="js/views/placeTimeline.js">
+  <link rel="modulepreload" href="js/views/settings.js">
+  <link rel="modulepreload" href="js/views/dining.js">
+  <link rel="modulepreload" href="js/views/diaryCard.js">
+  <link rel="modulepreload" href="js/views/diaryEditor.js">
+  <link rel="modulepreload" href="js/views/board.js">
+  <link rel="modulepreload" href="js/components/sketch.js">
+  <link rel="modulepreload" href="js/components/diningBanner.js">
+  <link rel="modulepreload" href="js/realtime.js">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+  <!-- Downloaded now, but only run by the map view (views/mapEditor.js) -->
+  <link rel="preload" as="script" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">Skip to content</a>
+  <header class="site-header">
+    <a class="brand" href="#/">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <span class="brand-name">Pinty</span>
+    </a>
+    <a class="avatar-link" id="avatar-link" href="#/settings" hidden><span class="avatar" id="avatar" aria-hidden="true"></span><span id="avatar-name"></span><span class="visually-hidden">, Profile</span></a>
+  </header>
+  <nav class="tab-bar" id="tab-bar" aria-label="Main" hidden>
+    <a href="#/" data-nav="home"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></a>
+    <a href="#/my-maps" data-nav="my-maps"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>My maps</span></a>
+    <a href="#/friends" data-nav="friends"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2A5 5 0 0 1 21 19"/></svg><span>Friends</span></a>
+    <a href="#/settings" data-nav="settings"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg><span>Profile</span></a>
+  </nav>
+
+  <main id="app" tabindex="-1"></main>
+
+  <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

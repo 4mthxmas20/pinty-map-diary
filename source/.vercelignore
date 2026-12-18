@@ -1,0 +1,10 @@
+.env
+node_modules
+coverage
+reports
+test-results
+playwright-report
+e2e
+server/tests
+docs
+dist

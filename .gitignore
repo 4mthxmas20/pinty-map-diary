@@ -1,0 +1,7 @@
+# Built by tools/video/* and tools/package-submission.sh; too large for Git
+demo/backup-demo.webm
+demo/voice-samples.mp3
+*.mp4
+dist/
+*.zip
+.*.built.html

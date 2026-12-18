@@ -1,0 +1,17 @@
+# Local development database. Create the tables and demo data with:
+#   npm run migrate && npm run seed
+services:
+  db:
+    image: postgis/postgis:17-3.6
+    environment:
+      POSTGRES_USER: pinty
+      POSTGRES_PASSWORD: pinty_dev
+      POSTGRES_DB: pinty
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates the pinty_test database used by `npm test` on first start
+      - ./database/init-test-db.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+volumes:
+  pgdata:

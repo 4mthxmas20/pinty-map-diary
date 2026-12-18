@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pinty — source code</title>
+<style>
+@page { size: A4; margin: 25mm 22mm; }
+html { font-family: Inter, "DejaVu Sans", sans-serif; font-size: 11pt; line-height: 1.55; color: #1c1b22; }
+h1 { font-size: 20pt; margin: 0 0 4pt; } h2 { font-size: 12.5pt; margin: 18pt 0 4pt; color: #7b2fbe; }
+.muted { color: #5f5d6b; }
+.link { display: block; margin: 16pt 0 6pt; padding: 12pt 14pt; border: 1.2pt solid #7b2fbe; border-radius: 8pt; background: #f7f1fc; font-size: 14pt; font-weight: 600; }
+a { color: #7b2fbe; }
+table { width: 100%; border-collapse: collapse; margin: 8pt 0; font-size: 10.5pt; }
+th, td { border: 0.7pt solid #bbb; padding: 5pt 8pt; text-align: left; vertical-align: top; }
+th { background: #f4eff8; width: 28%; }
+pre { background: #f6f6f8; padding: 8pt 10pt; border-radius: 6pt; font-size: 9.5pt; }
+code { font-size: 9.5pt; }
+</style></head><body>
+<h1>Pinty — source code</h1>
+<p class="muted">COMP3421 Final Project · Group 2 (solo) · Liu Yiyuan<span class="sid"> · <!--SID--></span> · TUT005</p>
+
+<p>The source code is in a public GitHub repository (Option A):</p>
+<a class="link" href="https://github.com/4mthxmas20/pinty-map-diary">https://github.com/4mthxmas20/pinty-map-diary</a>
+
+<table>
+<tr><th>Live application</th><td><a href="https://pinty-pied.vercel.app">https://pinty-pied.vercel.app</a></td></tr>
+<tr><th>Test accounts</th><td><code>alice</code>, <code>bob</code>, <code>carol</code>, <code>dave</code> · password <code>Password123!</code></td></tr>
+<tr><th>Where to start</th><td><code>README.md</code> → section “For markers (COMP3421)”: run instructions, test commands, documentation map</td></tr>
+<tr><th>Report and slides</th><td><code>report.pdf</code>, <code>demo/slides.pdf</code>; HTML sources in <code>docs/report/</code> and <code>demo/</code></td></tr>
+<tr><th>AI use</th><td><code>ai-use.md</code> (vibe-coding route)</td></tr>
+</table>
+
+<h2>Run it locally</h2>
+<pre>git clone https://github.com/4mthxmas20/pinty-map-diary.git
+cd pinty-map-diary/source
+cp .env.example .env
+docker compose up -d          # PostgreSQL + PostGIS
+npm install &amp;&amp; npm run migrate &amp;&amp; npm run seed
+npm run dev                   # http://localhost:3000
+npm run test:coverage         # 405 API tests</pre>
+
+<h2>About this repository</h2>
+<p>The public repository is a snapshot of the final version (the <code>develop</code> branch at submission time), published as a single commit so that no personal details from the history are public. Development happened in a private repository with the Git workflow described in report §8 (feature branches, pull requests checked by CI, releases v1.0.0 to v1.3.0); its history can be shown on request.</p>
+</body></html>

@@ -1,0 +1,33 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "npm",
+  "testRunner": "jest",
+  "jest": {
+    "projectType": "custom",
+    "enableFindRelatedTests": false
+  },
+  "coverageAnalysis": "perTest",
+  "mutate": [
+    "server/src/services/**/*.js",
+    "server/src/middlewares/**/*.js",
+    "server/src/controllers/**/*.js",
+    "server/src/validations/**/*.js"
+  ],
+  "concurrency": 4,
+  "timeoutMS": 10000,
+  "reporters": [
+    "progress",
+    "clear-text",
+    "html"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "thresholds": {
+    "high": 90,
+    "low": 80,
+    "break": 85
+  },
+  "tempDirName": ".stryker-tmp",
+  "ignoreStatic": true
+}

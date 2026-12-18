@@ -1,0 +1,27 @@
+# Render Blueprint: one Docker web service serving both the API and the front end.
+# The database is on Neon; paste its connection string as DATABASE_URL when prompted.
+services:
+  - type: web
+    name: pinty
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./source
+    dockerfilePath: ./source/Dockerfile
+    healthCheckPath: /api/health
+    # Deploy a new commit only after its GitHub checks (CI) have passed
+    autoDeployTrigger: checksPass
+    buildFilter:
+      paths:
+        - source/**
+      ignoredPaths:
+        - source/e2e/**
+        - source/server/tests/**
+        - source/docs/**
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

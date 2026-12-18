@@ -1,0 +1,12 @@
+node_modules/
+.env
+uploads/
+coverage/
+*.log
+.DS_Store
+reports/
+.stryker-tmp/
+test-results/
+playwright-report/
+.vercel/
+dist/

@@ -1,0 +1,59 @@
+{
+ "base": "http://localhost:3010",
+ "network": "slow4g",
+ "date": "2026-12-17T11:45:15.816Z",
+ "results": [
+  {
+   "name": "Login page",
+   "route": "/#/login",
+   "runs": 3,
+   "ttfb": 152,
+   "fcp": 1116,
+   "dcl": 1945,
+   "load": 1946,
+   "ready": 2154,
+   "apiCalls": 1,
+   "requests": 36,
+   "kb": 232
+  },
+  {
+   "name": "Home (your maps)",
+   "route": "/#/",
+   "runs": 3,
+   "ttfb": 152,
+   "fcp": 1136,
+   "dcl": 1955,
+   "load": 1956,
+   "ready": 2161,
+   "apiCalls": 1,
+   "requests": 39,
+   "kb": 235
+  },
+  {
+   "name": "Map with places",
+   "route": "/#/maps/2",
+   "runs": 3,
+   "ttfb": 153,
+   "fcp": 1092,
+   "dcl": 1918,
+   "load": 1919,
+   "ready": 21299,
+   "apiCalls": 6,
+   "requests": 67,
+   "kb": 5450
+  },
+  {
+   "name": "Place page (ratings + entries)",
+   "route": "/#/places/1",
+   "runs": 3,
+   "ttfb": 152,
+   "fcp": 1124,
+   "dcl": 1919,
+   "load": 1921,
+   "ready": 3870,
+   "apiCalls": 9,
+   "requests": 45,
+   "kb": 1336
+  }
+ ]
+}
