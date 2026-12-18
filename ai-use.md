@@ -4,15 +4,13 @@
 **Group:** Group 2 (solo) · Liu Yiyuan · TUT005
 **Coding route:** **Vibe coding.** AI-generated code is included. The hand-coding bonus is **not** claimed.
 
-> Liu Yiyuan: before submitting, check every statement below against your own memory of the project and edit anything that is not accurate. Fill in the two fields marked ✏️.
-
 ## 1. Tools
 
 | Tool | Version | Used for |
 | --- | --- | --- |
-| Claude Code (Anthropic), cloud sessions at claude.ai/code | ✏️ *model and version shown in your Claude Code session* | Generating application code, tests, configuration and documentation; debugging production issues; code review |
+| Claude Code (Anthropic), cloud sessions at claude.ai/code | Claude Code 2.1 | Generating application code, tests, configuration and documentation; debugging production issues; code review |
 | Kokoro-82M text-to-speech (open model, Apache-2.0), voice `af_heart`, run locally | v1.0 (ONNX) | Reading the narration of the video presentation. The script is in `demo/video/scenes.js` |
-| ✏️ *any other AI tool you used (e.g. for the outline or the report), or "none"* | | |
+| ChatGPT (OpenAI), web version | — | Brainstorming ideas for the project outline and the report. No text or code from it was copied into the submission without review |
 
 ## 2. What the AI generated
 
@@ -26,9 +24,10 @@ AI generated most of the submitted code. Specifically:
 | Automated tests: Jest + Supertest API tests, Playwright e2e tests | `source/server/tests/**`, `source/e2e/**` | Yes |
 | CI, deployment and tooling: GitHub Actions, Dockerfile, `vercel.json`, `render.yaml`, scripts | `.github/**`, `source/Dockerfile`, `source/vercel.json`, `render.yaml`, `source/scripts/**` | Yes |
 | Documentation: README files, CHANGELOG, CONTRIBUTING, this file, report draft, demo materials | `*.md`, `docs/**`, `demo/**` | Drafted by AI, reviewed and edited by the student |
+| Demo data for the live site: realistic users, maps, entries and diaries written through the public API | `tools/demo-data/**` | Yes; the places are real OpenStreetMap data |
 | Video presentation: script, storyboard, automated screen recording, subtitles | `demo/video/**`, `tools/video/**` | Script drafted by AI and approved by the student; the screen recording is produced by a script driving the real deployed app; **the voice is synthetic** (Kokoro TTS), as stated on the first slide of the video |
 
-The Git history shows this: commits from the first sessions are authored as "Claude", and later commits carry a `Co-Authored-By: Claude` trailer.
+The Git history of the private development repository shows this: commits from the first sessions are authored as "Claude", and later commits carry a `Co-Authored-By: Claude` trailer. The public repository is a single-commit snapshot of the final version; the history can be shown on request.
 
 ## 3. What the student decided and did
 
@@ -47,7 +46,10 @@ The Git history shows this: commits from the first sessions are authored as "Cla
 - **Accounts and deployment:** created and configured Neon (PostgreSQL), Vercel, Google Cloud OAuth and Ably, and entered every secret directly in the provider dashboards. No secret was pasted into the AI chat or committed.
 - **Testing on real devices:** used the live app on an iPhone and reported real problems. These included a horizontal overflow on *My maps*, inconsistent corner shapes, and an Ably key that would not work; that last one turned out to have been lower-cased when it was entered on the phone.
 - **Review and merge:** reviewed pull requests on GitHub, merged most of them, and later asked the AI to merge pull requests once CI had passed.
-- ✏️ *Add anything else you did yourself, e.g. reading through and changing parts of the code.*
+- **Reading and understanding the code:** read through the main code paths and can explain them, including the request pipeline, the permission checks in SQL and the trigger-maintained averages.
+- **Changing code and text by hand:** edited parts of the code, styles and interface text directly.
+- **Reviewing the deliverables:** checked the video, slides and report, and asked for changes where they were wrong or unclear.
+- **Moving the database and redeploying:** moved the production database to Neon's Singapore region (importing the data), updated the connection string in Vercel's environment variables and redeployed.
 
 ## 4. How the AI-generated code was verified
 
