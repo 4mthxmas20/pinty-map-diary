@@ -4,7 +4,11 @@ All notable changes to Pinty. The format follows [Keep a Changelog](https://keep
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-12-18
+
 ### Added
+- Large maps load by area: `GET /maps/:id/places?limit=` caps the places sent and, when there are more, adds `truncated`, `total` and the map's GeoJSON `bbox`. Maps with more than 500 places open with 500 and then load only the area in view after each pan or zoom (2,009-place map: 590 KB → 147 KB on open, 44 KB at street level). Smaller maps load as before.
+- `.github/workflows/keep-warm.yml` keeps the live site's function and database warm on weekdays, 09:00–19:00 HKT (cold `/api/health` 1.9 s → warm 0.36 s), within Neon's free compute budget.
 - Video presentation (replaces the live presentation): script and storyboard in `demo/video/`, and `tools/video/` to make the narration (Kokoro text-to-speech), record the deployed app in one or two browsers with the narration's timing, add subtitles and remove the demo data afterwards. The script focuses on the implementation: request pipeline, SQL permission and version checks, trigger-maintained averages, real time on serverless hosting, and how performance was measured.
 - Slides with screenshots of real runs (`demo/img/`): load test of v1.2.5 and v1.3.0 on one machine, `Server-Timing` and a 304 from `curl`, `EXPLAIN ANALYZE`, slow-4G page loads, the triggers' write cost and a from-scratch check, coverage and Playwright reports.
 - `docs/performance.md`: production figures after the move to Singapore (§4) and a same-machine re-run (§2.6); raw files in `docs/perf/`.

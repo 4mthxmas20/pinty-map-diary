@@ -17,6 +17,7 @@ exports.listPlaces = [
     if (!valid) throw new Error('near is lng,lat');
     return true;
   }),
+  query('limit').optional().isInt({ min: 1, max: 5000 }).withMessage('limit is 1-5000'),
   query('radius').optional().isInt({ min: 1, max: 100000 }).withMessage('radius is 1-100000 metres')
     .bail().custom((value, { req }) => {
       if (!req.query.near) throw new Error('radius needs near');

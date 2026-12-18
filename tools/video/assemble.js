@@ -27,14 +27,16 @@ async function renderSlides() {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.35 });
   await page.goto(`file://${path.join(__dirname, '..', '..', 'demo', 'slides.html')}`);
   // Video-only wording: the slides were written for a live talk
-  await page.evaluate(() => {
+  await page.evaluate((sid) => {
+    // The student ID is not kept in the repository: fill it in, or drop the span
+    document.querySelectorAll('.sid').forEach((el) => { if (sid) el.textContent = ` · ${sid}`; else el.remove(); });
     const s = document.querySelectorAll('.s');
     const note = document.createElement('p');
     note.className = 'muted'; note.style.fontSize = '13pt'; note.style.marginTop = '10mm';
     note.textContent = 'Video presentation · narration by an AI text-to-speech voice (Kokoro-82M), script by the student';
     s[0].appendChild(note);
     s[s.length - 1].querySelectorAll('p b').forEach((b) => { if (/Questions/.test(b.textContent)) b.textContent = 'Thank you for watching'; });
-  });
+  }, process.env.STUDENT_ID || '');
   const slides = await page.locator('.s').all();
   for (const [i, el] of slides.entries()) await el.screenshot({ path: path.join(work, `slide-${i + 1}.png`) });
   await browser.close();

@@ -11,6 +11,9 @@ import { POI_LAYERS, showPoisEarlier, poiInfo } from './basemapPois.js';
 const BASEMAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 const DEFAULT_CENTER = [114.18, 22.30];   // PolyU / Hung Hom
 const RANK = { viewer: 1, editor: 2, owner: 3 };
+// Up to this many places a map loads in one go. A bigger map loads only the
+// area in view (plus a margin) and again after each pan or zoom.
+export const MAX_PLACES = 500;
 // Same pinned version as the preload in index.html
 const MAPLIBRE_JS = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js';
 let mapLibreReady = null;
@@ -77,7 +80,7 @@ export async function render(app, { mapId }) {
   showLoading(listBox, 4);
 
   // Ask the API for the map while the map library and basemap load
-  const loading = Promise.all([api(`/maps/${mapId}`), api(`/maps/${mapId}/places`)]);
+  const loading = Promise.all([api(`/maps/${mapId}`), api(`/maps/${mapId}/places?limit=${MAX_PLACES}`)]);
   loading.catch(() => {});   // handled below
 
   try {
@@ -104,10 +107,18 @@ export async function render(app, { mapId }) {
   map.addControl(geolocate, 'top-right');
   const styleLoaded = new Promise((resolve) => map.once('load', resolve));
 
+  let areaMode = false;   // true for maps with more than MAX_PLACES places
+  let mapTotal = 0;
+  let mapExtent = null;
+  let areaTotal = 0;      // places in the loaded area (may be more than were sent)
   try {
     const [{ data: mapRes }, { data: places }] = await loading;
     info = mapRes.map;
     data = places;
+    areaMode = places.truncated === true;
+    mapTotal = places.total ?? places.features.length;
+    mapExtent = places.bbox || null;
+    areaTotal = mapTotal;
   } catch (err) {
     title.textContent = 'Map unavailable';
     showError(listBox, err, () => window.dispatchEvent(new HashChangeEvent('hashchange')));
@@ -230,6 +241,7 @@ export async function render(app, { mapId }) {
       addWhenLocated = null;
       addAt({ lng: here[0], lat: here[1] }, button);
     }
+    if (areaMode) { refresh(); return; }   // the move to the user loads that area
     try {
       const { data: nearby } = await api(`/maps/${info.id}/places?near=${here[0].toFixed(6)},${here[1].toFixed(6)}`);
       if (destroyed) return;
@@ -258,7 +270,10 @@ export async function render(app, { mapId }) {
     const sorted = [...data.features].sort((a, b) => (here
       ? a.properties.distanceM - b.properties.distanceM
       : a.properties.name.localeCompare(b.properties.name)));
-    showContent(listBox, h('ul', { class: 'list' }, sorted.map((f) => h('li', {},
+    const areaNote = areaMode && h('p', { class: 'muted area-note', role: 'status' }, areaTotal > data.features.length
+      ? `Showing ${data.features.length} of ${areaTotal} places in this area (${mapTotal} on the map). Zoom in to see the rest.`
+      : `${data.features.length} places in this area (${mapTotal} on the map). Move the map to see others.`);
+    showContent(listBox, areaNote || '', h('ul', { class: 'list' }, sorted.map((f) => h('li', {},
       h('button', {
         class: 'place-button', type: 'button', dataset: { placeId: f.id },
         onclick: () => {
@@ -273,6 +288,33 @@ export async function render(app, { mapId }) {
           ? `${categoryLabel(f.properties.category)} · ${diaryText(f.properties.diaryCount)}`
           : `${categoryLabel(f.properties.category)} · ${scoreText(f.properties, scope)} · ${f.properties.entryCount} ${f.properties.entryCount === 1 ? 'entry' : 'entries'}`,
       ].filter(Boolean).join('')))))));
+  }
+
+  // Large maps: load the places in view, with a quarter-screen margin so small
+  // pans need no new request. Only the latest request is applied.
+  let areaRequest = 0;
+  let loadedArea = null;
+  async function loadArea() {
+    const b = map.getBounds();
+    const inside = loadedArea && b.getWest() >= loadedArea[0] && b.getSouth() >= loadedArea[1]
+      && b.getEast() <= loadedArea[2] && b.getNorth() <= loadedArea[3];
+    if (inside && areaTotal <= data.features.length) return;   // everything here is already loaded
+    const dx = (b.getEast() - b.getWest()) / 4;
+    const dy = (b.getNorth() - b.getSouth()) / 4;
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+    const area = [clamp(b.getWest() - dx, -180, 180), clamp(b.getSouth() - dy, -90, 90),
+      clamp(b.getEast() + dx, -180, 180), clamp(b.getNorth() + dy, -90, 90)];
+    const id = ++areaRequest;
+    try {
+      const { data: found } = await api(`/maps/${info.id}/places?bbox=${area.map((n) => n.toFixed(5)).join(',')}&limit=${MAX_PLACES}`);
+      if (destroyed || id !== areaRequest) return;
+      data = found;
+      loadedArea = area;
+      areaTotal = found.total ?? found.features.length;
+      refresh();
+    } catch (err) {
+      if (id === areaRequest) toastError(err);
+    }
   }
 
   function refresh() {
@@ -390,11 +432,16 @@ export async function render(app, { mapId }) {
       paint: { 'text-color': '#1f1d1a', 'text-halo-color': '#ffffff', 'text-halo-width': 1.5 },
     });
 
-    if (data.features.length) {
+    if (areaMode && mapExtent) {
+      map.fitBounds([[mapExtent[0], mapExtent[1]], [mapExtent[2], mapExtent[3]]], { padding: 60, maxZoom: 16, duration: 0 });
+    } else if (data.features.length) {
       const bounds = new maplibregl.LngLatBounds();
       data.features.forEach((f) => bounds.extend(f.geometry.coordinates));
       map.fitBounds(bounds, { padding: 60, maxZoom: 16, duration: 0 });
     }
+    // The first response already holds a sample of the whole map in view;
+    // load by area from the first pan or zoom on
+    if (areaMode) map.on('moveend', loadArea);
 
     map.on('click', (e) => {
       if (placing) {

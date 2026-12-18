@@ -1,0 +1,30 @@
+# Keeps the live site warm on weekdays, 09:00-19:00 Hong Kong time.
+# On the free plans the serverless function and the Neon database go to sleep
+# when idle (Neon after 5 minutes), and the first request then waits about 1.5 s
+# for both to wake. Each run asks /api/health (which also queries the database)
+# every 4 minutes for just under an hour.
+# Budget: 10 h x 0.25 compute units x about 22 weekdays = 55 of the 100
+# compute-unit hours Neon's free plan gives each month, leaving room for real use.
+# Runs only in the public repository, where GitHub Actions minutes are free.
+name: Keep warm
+
+on:
+  schedule:
+    - cron: "0 1-10 * * 1-5"   # UTC, i.e. 09:00-18:59 HKT, Monday to Friday
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: github.repository == '4mthxmas20/pinty-map-diary'
+    runs-on: ubuntu-latest
+    timeout-minutes: 62
+    env:
+      BASE_URL: https://pinty-pied.vercel.app
+    steps:
+      - name: Ping /api/health every 4 minutes
+        run: |
+          end=$(( $(date +%s) + 57 * 60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" --max-time 20 "$BASE_URL/api/health" || true
+            sleep 240
+          done

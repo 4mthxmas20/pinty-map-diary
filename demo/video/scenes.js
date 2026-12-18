@@ -182,7 +182,7 @@ module.exports = [
   {
     id: 'quality', kind: 'slide', slide: 15, heading: 'Testing and quality',
     lines: [
-      { show: '"405" and "22" boxes', say: 'Four hundred and five API tests run against a real PostGIS database, and twenty-two Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks.', sub: '405 API tests run against a real PostGIS database, and 22 Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks.' },
+      { show: '"409" and "22" boxes', say: 'Four hundred and nine API tests run against a real PostGIS database, and twenty-two Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks.', sub: '409 API tests run against a real PostGIS database, and 22 Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks.' },
       { show: '"91%" and "4" boxes', say: 'Mutation testing catches ninety-one percent of injected bugs, and four CI checks must pass before any merge.', sub: 'Mutation testing catches 91% of injected bugs, and four CI checks must pass before any merge.' },
     ],
   },
@@ -195,7 +195,7 @@ module.exports = [
   {
     id: 'close', kind: 'slide', slide: 17, heading: 'Limitations, AI use, close',
     lines: [
-      { show: 'Limitations column', say: "Limits remain: cold starts after idle periods, and no photo upload yet." },
+      { show: 'Limitations column', say: 'Since then, big maps load only the area in view, and a scheduled ping keeps the site warm on weekdays. What remains: cold starts at night, and no photo upload yet.' },
       { show: 'AI-use column', say: 'On AI use: I took the vibe-coding route. Claude Code generated most of the code; I set the scope and design, tested, and reviewed every change, as declared in ai-use dot md.', sub: 'On AI use: I took the vibe-coding route. Claude Code generated most of the code; I set the scope and design, tested, and reviewed every change, as declared in ai-use.md.' },
       { show: '"Thank you"', say: 'Everything, including the performance data, is in my submission. Thank you for watching!' },
     ],

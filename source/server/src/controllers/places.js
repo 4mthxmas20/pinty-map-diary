@@ -8,6 +8,7 @@ exports.list = catchAsync(async (req, res) => {
     bbox: numbers(req.query.bbox),
     near: numbers(req.query.near),
     radius: req.query.radius ? Number(req.query.radius) : null,
+    limit: req.query.limit ? Number(req.query.limit) : null,
   }));
 });
 

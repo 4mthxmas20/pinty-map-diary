@@ -187,21 +187,21 @@ LIMIT $2
 
 <div class="s"><h2>Quality and deployment</h2>
   <div class="row" style="gap:6mm">
-    <div class="kpi"><div class="big">405</div><p>API tests on real PostGIS · 98% statement coverage</p></div>
+    <div class="kpi"><div class="big">409</div><p>API tests on real PostGIS · 98% statement coverage</p></div>
     <div class="kpi"><div class="big">22</div><p>Playwright browser tests incl. axe accessibility, 360 px, two-browser realtime</p></div>
     <div class="kpi"><div class="big">91%</div><p>mutation score (Stryker)</p></div>
     <div class="kpi"><div class="big">4</div><p>required CI checks before merging to main / develop</p></div>
   </div>
   <ul style="margin-top:10mm">
     <li>main / develop + feature, fix, release and hotfix branches; previews per pull request on a separate database</li>
-    <li>Releases v1.0.0 → v1.3.0, changelog, daily production smoke test</li>
+    <li>Releases v1.0.0 → v1.3.1, changelog, daily production smoke test</li>
   </ul>
   <div class="no">15</div></div>
 
 <div class="s"><h2>Real test runs</h2>
   <div class="row" style="gap:6mm">
-    <div><img class="shot" src="img/coverage-report.png" alt="Istanbul coverage: 98.41% statements, 88.85% branches, 99.3% functions, 99.29% lines">
-      <p class="cap">405 API tests on PostGIS · <code>npm run test:coverage</code></p></div>
+    <div><img class="shot" src="img/coverage-report.png" alt="Istanbul coverage: 98.42% statements, 88.9% branches, 99.3% functions, 99.3% lines">
+      <p class="cap">409 API tests on PostGIS · <code>npm run test:coverage</code></p></div>
     <div><img class="shot" src="img/playwright-report.png" alt="Playwright report: 22 passed, 0 failed, 0 flaky">
       <p class="cap">22 browser tests against the bundle · <code>npm run test:e2e</code></p></div>
   </div>
@@ -209,8 +209,8 @@ LIMIT $2
 
 <div class="s"><h2>Limitations, next steps and AI use</h2>
   <div class="row"><div><ul>
-    <li>Cold starts on free plans → paid tier or scheduled warm-up</li>
-    <li>Friends' average depends on the viewer, so it is computed per request</li>
+    <li>Cold starts: warmed on weekdays 09–19 HKT; a paid tier for always-on</li>
+    <li>Friends' average is per viewer, so computed per request; big maps load only the area in view</li>
     <li>OSM shops lack opening hours; no photo upload yet</li>
     <li>Emails not verified; login rate limit per instance</li>
   </ul></div><div><ul>

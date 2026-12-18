@@ -11,7 +11,7 @@ Pin places, write about them together, and see ratings from the people you actua
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
 ![PostGIS](https://img.shields.io/badge/PostgreSQL-PostGIS-4169E1?logo=postgresql&logoColor=white)
 ![MapLibre](https://img.shields.io/badge/MapLibre_GL-5.6-396CB2?logo=maplibre&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-405_API_%2B_22_e2e-brightgreen)
+![Tests](https://img.shields.io/badge/tests-409_API_%2B_22_e2e-brightgreen)
 ![Coverage](https://img.shields.io/badge/coverage-%E2%89%A595%25_lines-brightgreen)
 ![Mutation score](https://img.shields.io/badge/mutation_score-91%25-brightgreen)
 
@@ -127,10 +127,10 @@ npm run migrate               # same result as: psql "$DATABASE_URL" -f database
 npm run seed                  # demo data and the four test accounts
 ```
 
-**5. Run:** `npm run dev`, then open <http://localhost:3000>. Tests: `npm test` (API, 405), `npm run test:e2e` (browser, 22), `npm run smoke` (against `BASE_URL`).
+**5. Run:** `npm run dev`, then open <http://localhost:3000>. Tests: `npm test` (API, 409), `npm run test:e2e` (browser, 22), `npm run smoke` (against `BASE_URL`).
 
 **6. Known limitations**
-- Free hosting: the first request after a quiet spell can take a few seconds (serverless cold start + Neon waking up). Server and database are in the US (Ohio), so requests from Hong Kong take ~0.2 s each.
+- Free hosting: the server and database sleep when idle. A scheduled request (`.github/workflows/keep-warm.yml`) keeps them warm on weekdays, 09:00–19:00 Hong Kong time; outside those hours the first request takes about 1.5 s longer. Both run in Singapore, next to Hong Kong.
 - Basemap shops come from OpenStreetMap: names and types only, with no opening hours, photos or reviews.
 - "Same place" across maps (public averages) is matched by OpenStreetMap id, or by the same name within 50 m. Two different shops with the same name next to each other would be merged.
 - Emails are not verified, so Google sign-in refuses an email already used by a password account rather than linking them (this prevents account takeover).
@@ -158,7 +158,7 @@ npm run dev                   # → http://localhost:3000
 
 ```bash
 npm run lint
-npm test                 # 405 API & integration tests against real PostGIS
+npm test                 # 409 API & integration tests against real PostGIS
 npm run test:coverage    # + coverage gate (≥95% lines, ≥80% branches)
 npm run test:e2e         # 22 Playwright tests: M1–M10 flows, keyboard, mobile, axe, dining, diaries
 npm run test:mutation    # Stryker, ~15–30 min (score 91%, fails below 85%)

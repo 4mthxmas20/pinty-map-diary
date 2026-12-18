@@ -8,7 +8,7 @@
 [![CI](https://github.com/4mthxmas20/pinty-map-diary/actions/workflows/ci.yml/badge.svg)](https://github.com/4mthxmas20/pinty-map-diary/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/node-%E2%89%A520-339933?logo=node.js&logoColor=white)
 ![PostGIS](https://img.shields.io/badge/PostgreSQL-PostGIS-4169E1?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-405_API_%2B_22_e2e-brightgreen)
+![Tests](https://img.shields.io/badge/tests-409_API_%2B_22_e2e-brightgreen)
 ![Mutation score](https://img.shields.io/badge/mutation_score-91%25-brightgreen)
 
 [**在线演示**](https://pinty-pied.vercel.app) · [功能](#-功能) · [快速开始](#-快速开始) · [架构](#️-架构) · [部署](#️-自己部署) · [English](README.md)

@@ -1,6 +1,6 @@
 {
   "name": "pinty",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "Pinty: collaborative friend maps with co-written entries and friends-only ratings",
   "main": "server/src/index.js",

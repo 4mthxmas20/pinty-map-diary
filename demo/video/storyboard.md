@@ -209,7 +209,7 @@ Generated from `demo/video/scenes.js` by `tools/video/storyboard.js`. Narration:
 
 | Time | On screen | Narration |
 | --- | --- | --- |
-| 9:31 | "405" and "22" boxes | 405 API tests run against a real PostGIS database, and 22 Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks. |
+| 9:31 | "409" and "22" boxes | 409 API tests run against a real PostGIS database, and 22 Playwright tests drive real browsers, including two users at once, a phone screen, keyboard-only use, and accessibility checks. |
 | 9:46 | "91%" and "4" boxes | Mutation testing catches 91% of injected bugs, and four CI checks must pass before any merge. |
 
 ## 21. Real test runs (9:54)
@@ -226,8 +226,8 @@ Generated from `demo/video/scenes.js` by `tools/video/storyboard.js`. Narration:
 
 | Time | On screen | Narration |
 | --- | --- | --- |
-| 10:05 | Limitations column | Limits remain: cold starts after idle periods, and no photo upload yet. |
-| 10:11 | AI-use column | On AI use: I took the vibe-coding route. Claude Code generated most of the code; I set the scope and design, tested, and reviewed every change, as declared in ai-use.md. |
-| 10:24 | "Thank you" | Everything, including the performance data, is in my submission. Thank you for watching! |
+| 10:05 | Limitations column | Since then, big maps load only the area in view, and a scheduled ping keeps the site warm on weekdays. What remains: cold starts at night, and no photo upload yet. |
+| 10:16 | AI-use column | On AI use: I took the vibe-coding route. Claude Code generated most of the code; I set the scope and design, tested, and reviewed every change, as declared in ai-use.md. |
+| 10:29 | "Thank you" | Everything, including the performance data, is in my submission. Thank you for watching! |
 
-**Total: about 10:30**
+**Total: about 10:36**

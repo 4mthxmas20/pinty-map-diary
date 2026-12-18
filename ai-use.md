@@ -55,7 +55,7 @@ The Git history of the private development repository shows this: commits from t
 
 | Check | Evidence |
 | --- | --- |
-| Automated API and integration tests against a real PostGIS database | 405 Jest + Supertest tests. Coverage: 98.4% statements, 88.9% branches, 99.3% functions, 99.3% lines. CI fails below 95% lines or 80% branches |
+| Automated API and integration tests against a real PostGIS database | 409 Jest + Supertest tests. Coverage: 98.4% statements, 88.9% branches, 99.3% functions, 99.3% lines. CI fails below 95% lines or 80% branches |
 | Exhaustive permission tests | `permissionMatrix.test.js`: every protected endpoint × every role |
 | End-to-end browser tests | 22 Playwright tests, run in CI against the minified production bundle: core flows M1–M10, keyboard-only use, 360 px layout, axe accessibility scan, no console errors, restart persistence, two-browser dining session and shared board |
 | Mutation testing (do the tests catch wrong code?) | Stryker score 91.2% on v1.0.0; the build fails below 85% |

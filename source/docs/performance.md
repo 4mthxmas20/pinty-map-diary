@@ -230,7 +230,8 @@ Files: [`rerun-v1.2.5.json`](perf/rerun-v1.2.5.json), [`rerun-v1.3.0.json`](perf
 
 - **Friends' average** (80 ms of the 125 ms) depends on the viewer, so it cannot be stored per place. It is fast for a real circle of friends; it is slow here because 152 friends rated 78,000 places.
 - **Entry counts** (20 ms) could be stored the same way.
-- **The map loads all places.** The client could ask only for the visible box (`?bbox`, 16 ms for 125 places) and fetch more as the user pans.
+- **The map loads all places** (done after v1.3.0). `GET /maps/:id/places?limit=500` sends at most 500 places; over that it adds `truncated`, `total` and the GeoJSON `bbox` of the whole map. The client fits the map to that box and, from the first pan or zoom, loads only the area in view plus a quarter-screen margin (`?bbox=…&limit=500`), keeping only the latest response. Maps up to 500 places load exactly as before. On the 2,009-place map (p50 of 21, this machine, uncompressed): full map 86.8 ms, 590 KB → open 45.7 ms, 147 KB → street level 20.1 ms, 44 KB.
+- **Cold starts** (done after v1.3.0). On the free plans the function and the Neon database sleep when idle; the first `/api/health` took 1.92 s (server 798 ms) against 0.36 s warm, from a US machine. `.github/workflows/keep-warm.yml` asks `/api/health` every 4 minutes on weekdays, 09:00–19:00 HKT, in the public repository (free Actions minutes). That is about 55 of the 100 compute-unit hours Neon's free plan gives per month, so it cannot run around the clock.
 - **Region** (done in v1.3.0). Production ran in Cleveland (`cle1`, Neon `us-east-2`), about 200 ms from Hong Kong per round trip, more than any of the above. The function and the database moved to Singapore together (`sin1`, Neon `ap-southeast-1`); see §4 and §5.
 
 ## 4. Production

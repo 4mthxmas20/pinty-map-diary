@@ -189,6 +189,7 @@ All endpoints live under `/api`, accept and return JSON, and every write must se
 | DELETE | /api/maps/:mapId/members/:userId | Owner, or the member leaving | 204 |
 | GET | /api/maps/:mapId/places?bbox=minLng,minLat,maxLng,maxLat | Viewer+ | 200 GeoJSON FeatureCollection with `friendAvg`, `friendCount` |
 | GET | /api/maps/:mapId/places?near=lng,lat[&radius=m] | Viewer+ | Same, plus `distanceM` per place, nearest first; `radius` (1–100000 m) keeps places within that distance. Combines with `bbox` |
+| GET | /api/maps/:mapId/places?limit=n | Viewer+ | At most `n` (1–5000) places, in the same order; when more match, adds `truncated: true`, `total` and the GeoJSON `bbox` of the whole map. Combines with the filters above |
 | POST | /api/maps/:mapId/places | Editor+ | 201 Feature / 400, 403 |
 | GET | /api/places/:placeId | Viewer+ | 200 Feature (with `mapId` and friend average) |
 | PATCH | /api/places/:placeId | Editor+ | 200 Feature (`lng` and `lat` must come together) |

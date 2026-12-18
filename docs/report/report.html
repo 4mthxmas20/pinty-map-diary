@@ -64,7 +64,7 @@
       <tr><td>Member</td><td>Liu Yiyuan<span class="sid"> · <!--SID--></span> · TUT005</td></tr>
       <tr><td>Coding route</td><td>Vibe coding (AI-generated code declared in <code>ai-use.md</code>)</td></tr>
       <tr><td>Deployment</td><td><b>https://pinty-pied.vercel.app</b> (bonus claimed)</td></tr>
-      <tr><td>Version</td><td>v1.3.0 (see <code>CHANGELOG.md</code>)</td></tr>
+      <tr><td>Version</td><td>v1.3.1 (see <code>CHANGELOG.md</code>)</td></tr>
       <tr><td>Test accounts</td><td><code>alice</code>, <code>bob</code>, <code>carol</code>, <code>dave</code> · password <code>Password123!</code></td></tr>
       <tr><td>Demo data (live site)</td><td>25 more users and 10 shared maps of real Kowloon places (OpenStreetMap): about 120 places, 280 entries, 45 diaries, written through the public API by <code>tools/demo-data/seed.js</code></td></tr>
       <tr><td>Submitted</td><td>December 2026</td></tr>
@@ -98,7 +98,7 @@
   <tr><td>Stretch</td><td>Public map gallery; lines and polygons; GeoJSON import/export</td><td>Cut</td><td>Cut first, as the outline planned</td></tr>
 </table>
 <p>Extensions not in the outline, added once the core passed its tests: Google sign-in, tappable basemap shops, public ratings, dining sessions, diaries and shared drawing boards. Nothing cut is half-built in the app: each cut item is simply absent. Hosting moved from Render (which requires a credit card) to Vercel + Neon.</p>
-<p><b>Complete before large.</b> Scope was only widened once everything already built was finished, tested and deployed. Each listed feature works end to end on the live site, with no placeholder screens, disabled buttons or "coming soon" items. Anything not finished (photos, notifications) was left out of the app entirely and is listed as future work in §9. Stability evidence: 405 API tests, 22 browser tests and 4 required CI checks on every change; a smoke test of the live site (13/13 passing on 8 Dec 2026); and a full two-person run of every main flow against production in two real browsers, with live updates over Ably (§8).</p>
+<p><b>Complete before large.</b> Scope was only widened once everything already built was finished, tested and deployed. Each listed feature works end to end on the live site, with no placeholder screens, disabled buttons or "coming soon" items. Anything not finished (photos, notifications) was left out of the app entirely and is listed as future work in §9. Stability evidence: 409 API tests, 22 browser tests and 4 required CI checks on every change; a smoke test of the live site (13/13 passing on 8 Dec 2026); and a full two-person run of every main flow against production in two real browsers, with live updates over Ably (§8).</p>
 
 <h2 style="margin-top:14pt"><span class="n">2</span>Requirements and features</h2>
 <table>
@@ -123,7 +123,7 @@
   <tr><td>Data entities</td><td>2+</td><td><b>15 tables</b> (Fig. 2)</td></tr>
   <tr><td>Complete CRUD flows</td><td>2+</td><td><b>9</b>: maps, members, places, entries, co-authors, friends, dining sessions and dishes, diaries, board strokes</td></tr>
   <tr><td>Server API / database</td><td>Optional</td><td>Express REST API (60+ endpoints) and PostgreSQL + PostGIS</td></tr>
-  <tr><td>Testing</td><td>Manual test table</td><td>Manual table (§7) + 405 API tests + 22 browser tests + mutation testing + performance tests (§7.5)</td></tr>
+  <tr><td>Testing</td><td>Manual test table</td><td>Manual table (§7) + 409 API tests + 22 browser tests + mutation testing + performance tests (§7.5)</td></tr>
 </table>
 </section>
 
@@ -272,7 +272,7 @@
 <table>
   <tr><th style="width:8%">Method</th><th style="width:31%">Path</th><th style="width:22%">Input</th><th>Output / status</th></tr>
   <tr><td>POST</td><td>/api/auth/register · /login</td><td>username, email, password, displayName</td><td>201/200 user + session cookie · 400, 401, 409</td></tr>
-  <tr><td>GET</td><td>/api/maps/:id/places?bbox=&amp;near=&amp;radius=</td><td>viewport, location</td><td>200 GeoJSON with <code>friendAvg</code>, <code>publicAvg</code>, <code>diaryCount</code>, <code>distanceM</code> · 404</td></tr>
+  <tr><td>GET</td><td>/api/maps/:id/places?bbox=&amp;near=&amp;radius=&amp;limit=</td><td>viewport, location</td><td>200 GeoJSON with <code>friendAvg</code>, <code>publicAvg</code>, <code>diaryCount</code>, <code>distanceM</code> · 404</td></tr>
   <tr><td>POST</td><td>/api/maps/:id/places</td><td>name, category, lng, lat, osmId?</td><td>201 Feature · 400 · 403 viewer</td></tr>
   <tr><td>PATCH</td><td>/api/entries/:id</td><td>If-Match: "v3"; title, body, visitDate</td><td>200 + new ETag · 412 VERSION_CONFLICT + current · 428 no If-Match</td></tr>
   <tr><td>PUT</td><td>/api/entries/:id/authors/me/rating</td><td>rating 1–5 | null</td><td>200 (does not bump the version)</td></tr>
@@ -365,8 +365,8 @@ WHERE id = $1 AND version = $2        -- rowCount 0 → 412 VERSION_CONFLICT + t
   <tr><td>Production</td><td><code>npm run smoke</code>, two-browser check</td><td>The live site: database, HTTPS sessions, PostGIS writes, locking, realtime</td><td>Each release</td></tr>
   <tr><td>Performance</td><td><code>npm run perf</code>, <code>perf:pages</code>, <code>Server-Timing</code></td><td>Latency percentiles, throughput under load, scaling with data size, page loads on slow 4G (§7.5)</td><td>Each optimisation</td></tr>
 </table>
-<h3>7.2 Results (v1.3.0)</h3>
-<p><span class="ok">405 / 405</span> API tests pass (21 suites). Coverage: <b>98.4%</b> statements, <b>88.9%</b> branches, <b>99.3%</b> functions, <b>99.3%</b> lines. <span class="ok">22 / 22</span> Playwright tests pass, run in CI against the minified bundle that production serves. The Stryker mutation score was <b>91.2%</b> (measured on v1.0.0; the build fails below 85%). All four CI checks are required by a GitHub ruleset before merging to <code>main</code> or <code>develop</code>.</p>
+<h3>7.2 Results (v1.3.1)</h3>
+<p><span class="ok">409 / 409</span> API tests pass (22 suites). Coverage: <b>98.4%</b> statements, <b>88.9%</b> branches, <b>99.3%</b> functions, <b>99.3%</b> lines. <span class="ok">22 / 22</span> Playwright tests pass, run in CI against the minified bundle that production serves. The Stryker mutation score was <b>91.2%</b> (measured on v1.0.0; the build fails below 85%). All four CI checks are required by a GitHub ruleset before merging to <code>main</code> or <code>develop</code>.</p>
 <h3>7.3 Manual test table (executed 8 Dec 2026, local v1.2.5 and production)</h3>
 <table>
   <tr><th style="width:4%">#</th><th style="width:30%">Case</th><th>Steps</th><th style="width:30%">Expected</th><th style="width:7%">Result</th></tr>
@@ -403,6 +403,7 @@ WHERE id = $1 AND version = $2        -- rowCount 0 → 412 VERSION_CONFLICT + t
   <tr><td>Stored averages (pre-computation)</td><td>Trigger-maintained <code>place_ratings</code> and <code>place_public</code> (§5.2); diary count set-based</td><td>Full map 643 → <b>146 ms</b>; costs 0.7 ms per rating change</td></tr>
   <tr><td>Keyset pagination (payload size)</td><td>20 entries per page after the last <code>(visit_date, id)</code>, on a matching index</td><td>Busiest place 22.8 ms, 151 KB → <b>5.6 ms, 10 KB</b></td></tr>
   <tr><td>HTTP caching (Lecture 8)</td><td><code>Cache-Control: private, no-cache</code> + ETag: no shared cache keeps personal data; unchanged data is a 304</td><td>Revalidated map 590 KB → <b>0 KB</b></td></tr>
+  <tr><td>Area loading (payload size)</td><td>Maps over 500 places send 500 plus the map's extent; the client then loads only the area in view (with a margin) after each pan or zoom</td><td>2,009-place map 87 ms, 590 KB → <b>46 ms, 147 KB</b> on open; street level <b>20 ms, 44 KB</b></td></tr>
   <tr><td>Bundling and minification (Lecture 10)</td><td>esbuild: 28 modules and 3 stylesheets → 2 hashed files, cached for a year</td><td>31 → 2 requests; JS 40 → 22 KB (Brotli); login on slow 4G 2.15 → <b>1.35 s</b></td></tr>
 </table>
 <p><b>Overall, 50 concurrent clients:</b> 12 → <b>97</b> requests per second, p95 7.8 s → <b>0.84 s</b>, no errors. Scaling: about 0.06 ms per place instead of 0.36 ms. <b>Correctness of the stored figures</b> is tested against a from-scratch computation after every kind of change, cascades, 400 random changes and two concurrent writers; on the full data set all 12,005 stored public averages matched. <b>Lesson:</b> measure first. The first rewrite was slower until <code>EXPLAIN</code> showed 883 ms of JIT compilation, and Node's <code>fetch()</code> silently disabled the 304 test by adding <code>Cache-Control: no-cache</code> to conditional requests.</p>
@@ -417,7 +418,7 @@ WHERE id = $1 AND version = $2        -- rowCount 0 → 412 VERSION_CONFLICT + t
   <li><b>Git workflow:</b> <code>main</code> = production, <code>develop</code> = integration, with <code>feature/</code>, <code>fix/</code>, <code>ui/</code>, <code>docs/</code>, <code>chore/</code>, <code>release/</code> and <code>hotfix/</code> branches (<code>CONTRIBUTING.md</code>). A GitHub ruleset protects <code>main</code> and <code>develop</code>: changes go through pull requests, all four CI checks must pass, and force-pushes and deletions are blocked. The public repository is a single-commit snapshot of the final <code>develop</code>, so that no personal details in the history are public; the private development repository and its pull-request history can be shown on request.</li>
   <li><b>Previews:</b> every pull request gets its own Vercel preview URL (login-protected), backed by a separate Neon branch database, so previews never touch production data.</li>
   <li><b>Secrets:</b> only in Vercel's encrypted environment variables (production and preview separated) and local <code>.env</code>. None are in the repository; <code>.env.example</code> documents them.</li>
-  <li><b>Operations:</b> <code>/api/health</code> checks the app and the database. A daily GitHub Actions workflow smoke-tests production. Runtime warnings (for example, realtime failures) are logged with the cause but never with secrets. Each release is merged from <code>develop</code> to <code>main</code> by pull request and listed in <code>CHANGELOG.md</code>: v1.0.0 → v1.3.0 in this term.</li>
+  <li><b>Operations:</b> <code>/api/health</code> checks the app and the database. A daily GitHub Actions workflow smoke-tests production. Runtime warnings (for example, realtime failures) are logged with the cause but never with secrets. Each release is merged from <code>develop</code> to <code>main</code> by pull request and listed in <code>CHANGELOG.md</code>: v1.0.0 → v1.3.1 in this term.</li>
   <li><b>Verified on production (8 Dec 2026, v1.2.5):</b> <code>npm run smoke</code> passed 13/13. A scripted two-browser run (now <code>tools/video/record.js</code>, which also recorded the video presentation) completed the map, friends-only and public averages, a live dining session saved as an entry, and a shared board saved as a diary, with the <i>Live</i> badge (Ably) shown. The data it created was then deleted.</li>
   <li><b>Local fallback for the demo:</b> <code>docker compose up -d &amp;&amp; npm run migrate &amp;&amp; npm run seed &amp;&amp; npm run dev</code>, with no cloud needed except map tiles.</li>
 </ul>
@@ -425,8 +426,8 @@ WHERE id = $1 AND version = $2        -- rowCount 0 → 412 VERSION_CONFLICT + t
 <h2 style="margin-top:14pt"><span class="n">9</span>Limitations and future work</h2>
 <table>
   <tr><th style="width:42%">Limitation</th><th>Future work</th></tr>
-  <tr><td>Cold starts on free plans: the first request after an idle period wakes the function and the database</td><td>A paid tier, or a scheduled request that keeps both warm</td></tr>
-  <tr><td>The map loads all of a map's places; the friends' average depends on the viewer, so it cannot be stored</td><td>Load only the visible area (<code>?bbox</code>, 16 ms for 125 places) and fetch more on pan</td></tr>
+  <tr><td>Cold starts: a scheduled request keeps the function and the database warm on weekdays, 09:00–19:00 HKT (cold 1.9 s → warm 0.36 s for <code>/api/health</code>). Outside those hours the first request still wakes them, because Neon's free plan has 100 compute-unit hours a month</td><td>A paid tier with an always-on database</td></tr>
+  <tr><td>The friends' average depends on the viewer, so it is computed per request (large maps now load only the area in view)</td><td>Store per-friend-circle results if circles grow to hundreds of friends</td></tr>
   <tr><td>OpenStreetMap shops have names and types only</td><td>Optional opening hours from OSM tags; photos uploaded by users</td></tr>
   <tr><td>"Same place" matching by name within 50 m can merge neighbouring namesakes</td><td>Prefer OSM ids; let users merge or split places</td></tr>
   <tr><td>Login rate limit is per serverless instance</td><td>A shared store (e.g. Postgres or Redis) for the limiter</td></tr>
@@ -463,7 +464,7 @@ docker compose up -d            # PostGIS on :5432 (or use your own PostgreSQL 1
 npm run migrate                 # or: psql "$DATABASE_URL" -f database/schema.sql
 npm run seed                    # demo data + accounts alice / bob / carol / dave (Password123!)
 npm run dev                     # http://localhost:3000
-npm test &amp;&amp; npm run test:e2e     # 405 API tests, 22 browser tests</pre>
+npm test &amp;&amp; npm run test:e2e     # 409 API tests, 22 browser tests</pre>
 <h3>Main flows</h3>
 <ol>
   <li><b>Sign in</b> with a test account, or <i>Continue with Google</i> on the live site.</li>
@@ -476,7 +477,7 @@ npm test &amp;&amp; npm run test:e2e     # 405 API tests, 22 browser tests</pre>
 </ol>
 
 <h2 style="margin-top:14pt">Appendix B · AI use (summary of <code>ai-use.md</code>)</h2>
-<p><b>Route: vibe coding.</b> Claude Code (Anthropic)<span class="model">, with the <!--MODEL--> model,</span> generated most of the application code, the tests, the CI and deployment configuration, and drafts of the documentation. The student chose the product and scope, made the design decisions, set up every external account and secret, moved the database to Singapore and redeployed, tested on real devices and reported bugs, read and hand-edited parts of the code, and reviewed and merged the changes. ChatGPT was used for brainstorming the outline and report, not for submitted code. The code was verified by 405 API tests (98.4% statement coverage), 22 browser tests, performance tests before and after each optimisation, mutation testing (91.2%), required CI checks, production smoke tests and manual testing (§7). The hand-coding bonus is <b>not</b> claimed. The narration of the video presentation is read by a text-to-speech voice (Kokoro-82M, run locally) from a script the student approved; the video shows the deployed application, recorded by a script that drives it in a real browser.</p>
+<p><b>Route: vibe coding.</b> Claude Code (Anthropic)<span class="model">, with the <!--MODEL--> model,</span> generated most of the application code, the tests, the CI and deployment configuration, and drafts of the documentation. The student chose the product and scope, made the design decisions, set up every external account and secret, moved the database to Singapore and redeployed, tested on real devices and reported bugs, read and hand-edited parts of the code, and reviewed and merged the changes. ChatGPT was used for brainstorming the outline and report, not for submitted code. The code was verified by 409 API tests (98.4% statement coverage), 22 browser tests, performance tests before and after each optimisation, mutation testing (91.2%), required CI checks, production smoke tests and manual testing (§7). The hand-coding bonus is <b>not</b> claimed. The narration of the video presentation is read by a text-to-speech voice (Kokoro-82M, run locally) from a script the student approved; the video shows the deployed application, recorded by a script that drives it in a real browser.</p>
 
 <h2 style="margin-top:14pt">Appendix C · Third-party libraries, services and assets</h2>
 <table>

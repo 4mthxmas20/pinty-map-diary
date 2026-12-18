@@ -34,13 +34,17 @@ const diaryVisibleSql = (d, viewer) => `(
 
 const pointSql = (i) => `ST_SetSRID(ST_MakePoint($${i}::float8, $${i + 1}::float8), 4326)::geography`;
 
-function featureSql(extraWhere = '', nearParam = null) {
+// With limitParam (a placeholder index), only that many places are built, in
+// the same order as the result; the cut happens before any averaging.
+function featureSql(extraWhere = '', nearParam = null, limitParam = null) {
   const distance = nearParam && `ST_Distance(p.geom::geography, ${pointSql(nearParam)})`;
+  const order = distance ? `${distance}, p.id` : 'p.name, p.id';
   return `
     WITH target AS (
       SELECT p.id, p.map_id, p.name, p.category, p.created_by, p.osm_id, p.geom
       FROM places p
-      WHERE p.map_id = $2 ${extraWhere}
+      WHERE p.map_id = $2 ${extraWhere}${limitParam ? `
+      ORDER BY ${order} LIMIT $${limitParam}` : ''}
     ),
     circle AS (
       SELECT $1::int AS user_id
@@ -102,13 +106,16 @@ function featureSql(extraWhere = '', nearParam = null) {
     LEFT JOIN place_public pp ON pp.place_id = p.id
     LEFT JOIN entry_count ec ON ec.place_id = p.id
     LEFT JOIN diary_count dc ON dc.place_id = p.id
-    ORDER BY ${distance ? `${distance}, p.id` : 'p.name, p.id'}`;
+    ORDER BY ${order}`;
 }
 
 // Optional filters: bbox [minLng, minLat, maxLng, maxLat]; near [lng, lat] adds
 // distances and sorts nearest first; radius (metres, needs near) keeps only
-// places within that distance.
-async function list(viewerId, mapId, { bbox = null, near = null, radius = null } = {}) {
+// places within that distance. limit caps the number of places: when more
+// match, the collection says so (truncated, total) and carries the standard
+// GeoJSON bbox of the whole map, so a client can fit the map to every place
+// and then load only the area in view.
+async function list(viewerId, mapId, { bbox = null, near = null, radius = null, limit = null } = {}) {
   const params = [viewerId, mapId];
   const where = [];
   if (bbox) {
@@ -124,8 +131,23 @@ async function list(viewerId, mapId, { bbox = null, near = null, radius = null }
     }
   }
   const extra = where.map((w) => `AND ${w}`).join(' ');
-  const { rows } = await query(featureSql(extra, nearParam), params);
-  return featureCollection(rows.map((r) => r.feature));
+  const limitParam = limit ? params.push(limit + 1) : null;
+  const { rows } = await query(featureSql(extra, nearParam, limitParam), params);
+  if (!limit || rows.length <= limit) return featureCollection(rows.map((r) => r.feature));
+  // More places than the limit: count them (same filters) and measure the map
+  const filterParams = params.slice(1, limitParam - 1);
+  const { rows: [stats] } = await query(
+    `SELECT (SELECT COUNT(*)::int FROM places p WHERE p.map_id = $1 ${extra.replace(/\$(\d+)/g, (_, n) => `$${n - 1}`)}) AS total,
+            ST_XMin(e) AS x1, ST_YMin(e) AS y1, ST_XMax(e) AS x2, ST_YMax(e) AS y2
+     FROM (SELECT ST_Extent(geom) AS e FROM places WHERE map_id = $1) AS extent`,
+    filterParams,
+  );
+  return {
+    ...featureCollection(rows.slice(0, limit).map((r) => r.feature)),
+    bbox: [stats.x1, stats.y1, stats.x2, stats.y2],
+    truncated: true,
+    total: stats.total,
+  };
 }
 
 async function getFeature(viewerId, mapId, placeId) {
